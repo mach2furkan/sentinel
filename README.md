@@ -78,6 +78,9 @@ cd sentinel
 
 **Sanal ortam oluşturun ve etkinleştirin**
 
+Önce sürümü denetleyin: `python3 --version` (Windows: `python --version`) 3.11 veya üzerini göstermelidir. Daha eskiyse (macOS ile gelen
+`python3` çoğunlukla 3.9'dur) aşağıda `python3` yerine kurduğunuz sürümü yazın, örneğin `python3.12`.
+
 Linux ve macOS:
 
 ```bash
@@ -189,7 +192,7 @@ SENTINEL_DATABASE_URL=postgresql+asyncpg://KULLANICI:PAROLA@localhost:5432/senti
 | --- | --- |
 | PowerShell: `running scripts is disabled on this system` | `Set-ExecutionPolicy -Scope Process Bypass` yazıp etkinleştirmeyi yineleyin (yalnızca o pencere için geçerlidir) |
 | Linux: `ensurepip is not available` | `sudo apt install python3-venv` |
-| `Python 3.11 veya üzeri gerekli` | Yeni sürümü kurup sanal ortamı onunla oluşturun; Windows'ta örneğin `py -3.12 -m venv .venv` |
+| `No matching distribution found` veya `Python 3.11 veya üzeri gerekli` | Yeni sürümü kurup sanal ortamı onunla oluşturun; macOS ve Linux'ta `python3.12 -m venv .venv`, Windows'ta `py -3.12 -m venv .venv` |
 | `8000 numaralı port kullanımda` | `python run.py --port 8001` |
 | Panelde giriş reddediliyor | Parola ilk kurulumda belirlenir; `.env` sonradan değiştirildiyse ilk parolayı kullanın |
 | Diğer sorunlar | `.sentinel/logs/` içindeki `sunucu.log`, `ajan.log` ve `postgres.log` |
