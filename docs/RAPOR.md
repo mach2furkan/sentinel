@@ -729,13 +729,13 @@ kayıttan bellekte kurulur ve yeni kayıt gelince yenilenir.
 **Sıralama: BM25.** $N$ belge, $n_t$ terimi içeren belge sayısı, $f_{t,d}$ terimin belgedeki sıklığı, $|d|$ belgenin
 uzunluğu ve $\bar{d}$ ortalama uzunluk olmak üzere [21, 22]:
 
-$$
+```math
 \mathrm{idf}(t) = \ln\left(1 + \frac{N - n_t + 0.5}{n_t + 0.5}\right)
-$$
+```
 
-$$
+```math
 \mathrm{BM25}(q, d) = \sum_{t \in q} \mathrm{idf}(t)\,\frac{f_{t,d}\,(k_1 + 1)}{f_{t,d} + k_1\left(1 - b + b\,|d| / \bar{d}\right)}
-$$
+```
 
 Az belgede geçen terim çok bilgi taşır. $k_1$ sıklığın etkisini doyurur: bir sözcüğün onuncu kez geçmesi ikinci kez
 geçmesi kadar şey söylemez. $b$ uzun belgenin yalnızca uzun olduğu için öne çıkmasını önler. Yaygın değerler olan
@@ -745,19 +745,19 @@ $k_1 = 1.2$ ve $b = 0.75$ kullanılır.
 günlüklerinde aynı anlama gelen sözcükler iki dilde 46 grupta toplanmıştır ("parola, şifre, password, passwd"). Sorgudaki
 terim $t$ için, $S(t)$ eş anlamlıları olmak üzere katkı
 
-$$
+```math
 s(t, d) = \max\left(\mathrm{bm25}(t, d),\; w \max_{u \in S(t)} \mathrm{bm25}(u, d)\right), \qquad w = 0.5
-$$
+```
 
 olarak alınır. Toplam yerine en büyük değerin seçilmesi, çok üyeli bir grubun sorgunun diğer sözcüklerini bastırmasını önler.
 Panel her sonucun altında hangi sorgu sözcüklerinin eşleştiğini gösterir.
 
 **Benzer kayıtlar: TF-IDF ve kosinüs.** Bir kayda benzeyenler vektör uzayı modeliyle bulunur [23]:
 
-$$
+```math
 w_{t,d} = (1 + \ln f_{t,d})\,\ln\frac{1 + N}{1 + n_t}, \qquad
 \cos(d, e) = \frac{\sum_t w_{t,d}\,w_{t,e}}{\lVert w_d \rVert\,\lVert w_e \rVert}
-$$
+```
 
 Kosinüs uzunluktan bağımsızdır ve 0 ile 1 arasındadır; bu nedenle panelde yüzde olarak gösterilebilir. BM25 puanı ise yalnızca
 aynı sorgunun sonuçlarını karşılaştırmaya yarar ve yüzde olarak verilmez.
@@ -767,9 +767,9 @@ yararlanılır: IP adresi, yol, GUID gibi biçimi bilinen parçalar ve rakam iç
 sayısına ve ilk sözcüğüne göre bölünür, ileti kendi bölümünde sabit sözcüklerinin en az yarısı eşleşen en benzer kalıba katılır,
 yoksa yeni kalıp açar. Tek geçiş yeterlidir. Kalıbın nadirliği bilgi kuramındaki öz bilgiyle ölçülür:
 
-$$
+```math
 I(p) = -\log_2 \frac{n_p}{N}
-$$
+```
 
 Binlerce olağan satırın arasında bir kez görülen "denetim günlüğü temizlendi" iletisi bu sıralamada en üste çıkar. Bu, elle yazılmış
 bir kural gerektirmeyen, gözetimsiz bir anomali işaretidir; tek başına uyarı üretmez, incelemeyi yönlendirir.
@@ -1443,7 +1443,8 @@ seçilmiş olmaması için önceden belirlenen 0,5'te bırakılmıştır.
 **Süre.** 20.000 kayıtlık dizin 0,54 saniyede kurulur, sorgu ortancası 2,3 ms, en uzunu 12 ms'dir (tek çekirdek). Dizin ayrı iş
 parçacığında kurulur.
 
-**Kapsam.** İlgililik dereceleri tek kişi tarafından verilmiştir ve aynı kişi eş anlamlı gruplarını da yazmıştır; sorgularda
+**Kapsam.** İlgililik dereceleri tek kişi tarafından verilmiştir ve aynı kişi eş anlamlı gruplarını da, günlüklerdeki deyimleri
+görerek yazmıştır; sorgularda
 kullanılan sözcüklerin gruplarda bulunma olasılığı bu nedenle bağımsız kullanıcılarınkinden yüksektir. Türkçe sorgulardaki
 0,690 değeri iyimser bir kestirim sayılmalıdır. Sonuçların tamamı `experiments/results/retrieval.json` dosyasındadır ve
 `python experiments/evaluate_retrieval.py` ile birkaç saniyede yeniden üretilir.
