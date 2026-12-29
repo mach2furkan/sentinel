@@ -1,18 +1,20 @@
 <a id="top"></a>
 
+# Sentinel
+
 <p align="center">
   <img src="docs/readme/banner.svg" width="100%" alt="Sentinel">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/S%C3%BCr%C3%BCm-1.4.1-8b5cf6?style=for-the-badge" alt="Sürüm 1.4.1">
+  <img src="https://img.shields.io/badge/S%C3%BCr%C3%BCm-1.4.2-8b5cf6?style=for-the-badge" alt="Sürüm 1.4.2">
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/FastAPI-async-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI">
   <img src="https://img.shields.io/badge/PostgreSQL-14%2B-336791?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL">
   <img src="https://img.shields.io/badge/React-TypeScript-0ea5e9?style=for-the-badge&logo=react&logoColor=white" alt="React">
   <br>
   <img src="https://img.shields.io/badge/Ajan-Windows%20%7C%20Linux%20%7C%20macOS-6366f1?style=for-the-badge&logo=windowsterminal&logoColor=white" alt="Ajan">
-  <img src="https://img.shields.io/badge/Testler-630%20ge%C3%A7iyor-22c55e?style=for-the-badge&logo=pytest&logoColor=white" alt="Testler">
+  <img src="https://img.shields.io/badge/Testler-632%20ge%C3%A7iyor-22c55e?style=for-the-badge&logo=pytest&logoColor=white" alt="Testler">
   <img src="https://img.shields.io/badge/Elastic-Kibana%20%2B%20Grafana-f59e0b?style=for-the-badge&logo=elasticsearch&logoColor=white" alt="Elastic">
   <a href="LICENSE"><img src="https://img.shields.io/badge/Lisans-MIT-64748b?style=for-the-badge" alt="Lisans: MIT"></a>
 </p>
@@ -28,10 +30,10 @@
 </p>
 
 <p align="center">
+  <a href="#kurulum"><b>🚀 Kurulum</b></a> &nbsp;•&nbsp;
   <a href="#degerlendirme"><b>🎓 Değerlendirme Rehberi</b></a> &nbsp;•&nbsp;
   <a href="#depo"><b>🛡️ Neden Yeni Depo</b></a> &nbsp;•&nbsp;
   <a href="#surec"><b>📅 Nasıl Hazırlandı</b></a> &nbsp;•&nbsp;
-  <a href="#kurulum"><b>🚀 Kurulum</b></a> &nbsp;•&nbsp;
   <a href="#mimari"><b>🏗️ Mimari</b></a> &nbsp;•&nbsp;
   <a href="#ekran"><b>🖥️ Ekranlar</b></a> &nbsp;•&nbsp;
   <a href="#kurallar"><b>🎯 Tespit Kuralları</b></a> &nbsp;•&nbsp;
@@ -47,6 +49,267 @@
 
 <p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
+<a id="kurulum"></a>
+
+## 🚀 Kurulum ve Çalıştırma
+
+Aşağıdaki adımlar boş bir bilgisayarda baştan sona yeterlidir. **Veritabanı, Docker veya Node.js kurmanız gerekmez.**
+
+### 1. Ön koşullar
+
+| Gereksinim | Sürüm | Açıklama |
+| --- | --- | --- |
+| Python | 3.11, 3.12, 3.13 veya 3.14 (64 bit) | [python.org/downloads](https://www.python.org/downloads/). Windows kurulumunda "Add python.exe to PATH" seçilmelidir |
+| Git | güncel bir sürüm | [git-scm.com](https://git-scm.com/downloads) |
+| İşletim sistemi | Windows 10/11, macOS, Linux (glibc 2.28 ve üzeri) | |
+| Ek sistem bağımlılığı | yok | PostgreSQL programları `requirements.txt` ile birlikte iner |
+
+İsteğe bağlı: kurulu bir PostgreSQL (14 ve üzeri) varsa o kullanılır; Docker yalnızca Elasticsearch, Kibana ve Grafana için;
+Node.js yalnızca panelin kodu değiştirilecekse gerekir (hazır derlemesi `web/dist` içindedir).
+
+### 2. Kurulum
+
+**Depoyu klonlayın**
+
+```bash
+git clone https://github.com/mach2furkan/sentinel.git
+cd sentinel
+```
+
+**Sanal ortam oluşturun ve etkinleştirin**
+
+Linux ve macOS:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Windows (PowerShell):
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+**Bağımlılıkları kurun**
+
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+**Ortam değişkenleri (isteğe bağlı)**
+
+```bash
+cp .env.example .env
+```
+
+Bu adım atlanabilir: `.env` yoksa `run.py` onu oluşturur. Dosyadaki `degistirin-` ile başlayan örnek gizli değerlerin yerine her
+iki durumda da ilk çalıştırmada rastgele değerler yazılır. `.env` depoya eklenmez.
+
+### 3. Veri ve model hazırlığı
+
+Gerekmez. İndirilecek veri kümesi veya eğitilmiş model yoktur. Veritabanı tabloları ilk açılışta kendiliğinden oluşur; panel bu
+bilgisayardaki ajanın gönderdiği gerçek ölçümleri gösterir. Deneyler kendi verisini sabit tohum değerleriyle üretir.
+
+### 4. Çalıştırma
+
+```bash
+python run.py
+```
+
+**Beklenen çıktı** (parola her kurulumda farklıdır):
+
+```text
+[sentinel] .env dosyası .env.example üzerinden oluşturuldu; gizli değerler rastgele üretildi.
+[sentinel] Gömülü PostgreSQL hazırlanıyor (yalnızca ilk çalıştırmada).
+[sentinel] PostgreSQL: pip ile kurulan gömülü sunucu kullanılıyor (veriler: .sentinel/postgres).
+[sentinel] Sunucu başlatılıyor.
+[sentinel] Bu bilgisayarı izleyen ajan başlatıldı.
+
+  Yönetim paneli    http://localhost:8000
+  API belgeleri     http://localhost:8000/api/docs
+  Kullanıcı adı     admin
+  Parola            <rastgele üretilen parola>   (.env, ilk kurulumda geçerlidir)
+  Günlük dosyaları  .sentinel/logs
+
+  Durdurmak için Ctrl+C tuşlarına basın.
+```
+
+Tarayıcıda <http://localhost:8000> adresini açın ve ekrandaki kullanıcı adı ile parolayı girin. Bu bilgisayar birkaç saniye içinde
+**Bilgisayarlar** sayfasında görünür. İstatistiksel anomali kuralları taban dönemi oluştuktan sonra (yaklaşık beş dakika) devreye
+girer. Durdurmak için Ctrl+C yeterlidir; veriler sonraki çalıştırmada yerindedir.
+
+**Kurulumu denetlemek için**
+
+```bash
+python run.py --check          # ön koşulları denetler, hiçbir şey başlatmaz
+python tools/smoke_run.py      # sistemi başlatır, panele girer, ajan verisini bekler ve kapatır (yaklaşık yarım dakika)
+```
+
+Bu adımların aynısı GitHub Actions'ta Windows, Linux ve macOS üzerinde, PostgreSQL kurulu olmayan boş bir sanal ortamda çalıştırılır.
+
+<details>
+<summary><b>⚙️ Diğer komutlar ve kendi PostgreSQL sunucunuz</b></summary>
+
+| Komut | Davranış |
+| --- | --- |
+| `python run.py` | Sunucu, panel ve bu bilgisayarı izleyen ajan |
+| `python run.py --check` | Ön koşulları denetler, hiçbir şey başlatmaz |
+| `python run.py --port 8001` | Farklı port (8000 kullanımdaysa) |
+| `python run.py --host 0.0.0.0` | Ağdaki diğer bilgisayarların ajanlarından bağlantı kabul eder |
+| `python run.py --no-agent` | Yerel ajanı başlatmaz |
+| `python run.py --docker` | Tüm bileşenleri Docker Compose ile çalıştırır |
+| `python run.py --backup [DOSYA]` | Veritabanının tamamını tek dosyaya yedekler; sunucu çalışırken de kullanılabilir |
+| `python run.py --restore DOSYA` | Yedeği geri yükler; onay ister, sunucu kapalı olmalıdır |
+
+Docker Compose kurulumunda yedek sunucu kapsayıcısının içinde alınır:
+
+```bash
+docker compose exec server python -m app.archive backup /tmp/sentinel.zip
+docker compose cp server:/tmp/sentinel.zip .
+```
+
+Yedek dosyası parola özetlerini ve toplanan verileri içerir; güvenli bir yerde saklanmalıdır.
+
+PostgreSQL şu sırayla aranır: `SENTINEL_DATABASE_URL` değişkeni, bu bilgisayardaki servis (`localhost:5432`), önceki bir çalıştırmanın
+Docker kapsayıcısı, pip ile gelen gömülü sunucu, yeni bir Docker kapsayıcısı. Gömülü sunucu yalnızca bu bilgisayardan erişilir ve
+rastgele bir parola ister. Kendi sunucunuz için `.env` dosyasına bağlantı adresini ekleyin; veritabanı yoksa oluşturulur:
+
+```
+SENTINEL_DATABASE_URL=postgresql+asyncpg://KULLANICI:PAROLA@localhost:5432/sentinel
+```
+
+</details>
+
+### Sık karşılaşılan durumlar
+
+| Durum | Çözüm |
+| --- | --- |
+| PowerShell: `running scripts is disabled on this system` | `Set-ExecutionPolicy -Scope Process Bypass` yazıp etkinleştirmeyi yineleyin (yalnızca o pencere için geçerlidir) |
+| Linux: `ensurepip is not available` | `sudo apt install python3-venv` |
+| `Python 3.11 veya üzeri gerekli` | Yeni sürümü kurup sanal ortamı onunla oluşturun; Windows'ta örneğin `py -3.12 -m venv .venv` |
+| `8000 numaralı port kullanımda` | `python run.py --port 8001` |
+| Panelde giriş reddediliyor | Parola ilk kurulumda belirlenir; `.env` sonradan değiştirildiyse ilk parolayı kullanın |
+| Diğer sorunlar | `.sentinel/logs/` içindeki `sunucu.log`, `ajan.log` ve `postgres.log` |
+
+<a id="yapi"></a>
+
+## 📁 Proje Yapısı
+
+```text
+sentinel/
+├── README.md
+├── requirements.txt      # tüm Python bağımlılıkları
+├── .env.example          # ortam değişkenleri için örnek dosya
+├── .gitignore
+├── run.py                # ana çalıştırma dosyası
+├── server/               # merkezi sunucu (FastAPI): API, tespit motoru, testleri
+├── agent/                # istemci ajanı: veri toplayıcılar, testleri
+├── web/                  # yönetim paneli (React) ve hazır derlemesi
+├── experiments/          # deney betikleri ve ölçüm sonuçları
+├── tests/                # çalıştırma betiği ve lisans testleri
+├── docs/                 # teknik rapor (RAPOR.pdf), sunum, kılavuz, grafikler
+├── deploy/               # Grafana ve Kibana yapılandırmaları
+└── tools/                # kurulum denemesi, rapor ve ekran görüntüsü araçları
+```
+
+<details>
+<summary><b>🌳 Ayrıntılı dizin ağacı</b></summary>
+
+```
+run.py                  Ana çalıştırma betiği
+requirements.txt        Tüm Python bağımlılıkları
+pyproject.toml          Proje tanımı, test ve biçim ayarları
+LICENSE                 MIT lisansı
+CHANGELOG.md            Sürüm notları
+SECURITY.md             Güvenlik açığı bildirme
+THIRD_PARTY_NOTICES.md  Üçüncü taraf bileşenler ve lisansları
+.env.example            Ortam değişkenleri için örnek dosya
+agent/                  İstemci ajanı
+  sentinel_agent/
+    collectors/         Ölçüm, süreç, güvenlik, bütünlük, USB, yazılım ve günlük toplayıcıları
+    agent.py            Zamanlama, arabellek ve gönderim döngüsü
+    client.py           Sunucuyla HTTP iletişimi ve hata sınıflandırması
+    spool.py            Gönderilemeyen olayların diskte saklanması
+    storage.py          Durum dosyalarının bölünmez ve yalnızca sahibine açık yazılması
+    config.py           Yapılandırmanın okunması ve doğrulanması
+    doctor.py           Sunucuya giden yolun adım adım denetimi
+  tests/                Raporlama döngüsü, HTTP istemcisi, toplayıcılar, yapılandırma ve olay saklama testleri
+  install-windows.ps1   Windows kurulum betiği
+server/                 Merkezi sunucu
+  app/
+    api/                REST uç noktaları
+    detection.py        Tespit kuralları ve risk puanı
+    series.py           Ölçüm geçmişinin kayan penceresi ve artımlı istatistik
+    history.py          Pencerelerin bellekte tutulması ve veritabanıyla eşitlenmesi
+    sanitize.py         Ajan verisinin sunucuya girerken onarılması
+    rules.py            Kural kataloğu, MITRE ATT&CK eşlemesi ve taktik matrisi
+    posture.py          Güvenlik duruş puanı (sıkılaştırma denetimleri)
+    insights.py         Uyarı kanıtı, kimlik doğrulama izleme, kural etkinliği, zaman çizelgesi
+    ops.py              Erişilebilirlik, kapasite tahmini, süreç geçmişi, temel durum sapması, oturumlar
+    fleet.py            Filo geneli sorgular: tehdit avı, envanterler, bağlantı haritası, risk eğilimi, müdahale süreleri
+    mutes.py            Kuralların süreli susturulması
+    audit.py            Yönetici işlem kaydı ve özet zinciri
+    readiness.py        Kurulum denetimi ve hazırlık puanı
+    duty.py             Nöbet çizelgesi, haftalık rapor, toplu kesinti
+    clock.py            Kurulumun saat dilimi
+    notifier.py         Webhook, e-posta ve syslog bildirimleri, gönderim sonuçları
+    alerting.py         Sessiz saatler, yükseltme ve kendiliğinden vaka
+    upkeep.py           Günlük veritabanı yedeği ve işlem kaydı mührü
+    estate.py           Varlık önceliği, müdahale eğilimi ve eşik önerileri
+    network.py          Panelin ağ kısıtlaması
+    software_policy.py  Yasak program ve en düşük sürüm kuralları
+    exports.py          CycloneDX, STIX, ATT&CK Navigator, iCalendar ve vaka belgesi
+    passwords.py        Parola ilkesi
+    privacy.py          Kişisel veri envanteri, veri kopyası ve anonimleştirme
+    archive.py          Veritabanı yedeği ve geri yükleme
+    automation.py       Özel kurallar, göstergeler, eşik profilleri ve bakım planları
+    governance.py       Müdahale hedefleri, kural isabeti, uyumluluk, yönetici özeti, günlük özet
+    playbooks.py        Müdahale kılavuzları
+    policy.py           Panelden değiştirilen ilke ayarları
+    software.py         Yazılım envanteri ve değişikliklerinin saptanması
+    twofactor.py        İki adımlı doğrulama (TOTP) ve kurtarma kodları
+    telemetry.py        Prometheus ölçümleri
+    middleware.py       Güvenlik başlıkları ve istek boyutu sınırı
+    shipper.py          Elasticsearch log aktarımı
+    models.py           Veritabanı şeması (ekleri: *_models.py)
+    schema.py           Var olan veritabanının açılışta güncellenmesi
+    web.py              Derlenmiş panelin API sürecinden sunulması
+  tests/                Tespit motoru, kayan pencere, API, girdi onarımı, yinelenen teslim ve panel sunumu testleri
+tests/                  Çalıştırma betiği testleri
+web/                    Yönetim paneli (React)
+  tests/                Biçim yardımcıları ve istek sarmalayıcısı testleri
+  dist/                 Panelin hazır derlemesi
+experiments/            Deney betikleri ve sonuçları
+  validate_real.py      Tespit kurallarının bu bilgisayarın gerçek ölçümleriyle doğrulanması
+  validate_resilience.py Kesinti dayanıklılığının gerçek sunucu ve gerçek ajanla ölçülmesi
+  synthetic.py          Etiketli sentetik veri üreteçleri
+  evaluate_detection.py Tespit yöntemlerinin değerlendirilmesi
+  benchmark_ingest.py   Veri kabul yük testi
+  load_payloads.py      Yük testinin istek gövdeleri
+  results/              Ölçüm sonuçları (JSON)
+docs/
+  GELISTIRME_SURECI.md  Commit geçmişi ve Gantt çizelgesi
+  RAPOR.md              Teknik proje raporu (PDF sürümü: RAPOR.pdf)
+  KULLANIM_KILAVUZU.md  Panelin ekran görüntülü kullanım kılavuzu
+  SUNUM.pptx            Proje sunumu
+  TESLIM.md             Teslim kılavuzu: içerik, kapaklı rapor, sunum akışı
+  figures/              Deney grafikleri
+  screenshots/          Panel ve Grafana ekran görüntüleri (kurgusal gösterim verisiyle)
+deploy/                 Grafana ve Kibana hazır yapılandırmaları
+tools/                  Kurulum denemesi (smoke_run.py), ekran görüntüsü, PDF rapor ve lisans metni araçları
+.github/workflows/      Sürekli tümleştirme (biçim ve tip denetimi, testler ve kapsam, kısa deneyler, panel testleri; ajan Linux, Windows ve macOS üzerinde)
+docker-compose.yml      Tüm bileşenleri ayağa kaldıran tanım
+```
+
+</details>
+
+<p align="right"><a href="#top">⬆ başa dön</a></p>
+
+<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
+
 <a id="degerlendirme"></a>
 
 ## 🎓 Değerlendirme rehberi
@@ -55,7 +318,7 @@
 >
 > Bu depo, seçmeli ders projesi olarak hazırlanan Sentinel'in kaynak kodunu, testlerini, deneylerini ve teknik raporunu
 > içerir. Aşağıdaki tablolar projeyi kısa sürede incelemeniz için hazırlanmıştır. Depo herkese açık olduğundan öğrenci
-> bilgileri burada yer almaz; ayrıca iletilen kapaklı rapordadır.
+> bilgileri (ad, soyad, numara) burada yer almaz; bu deponun adresiyle birlikte, ayrıca iletilen raporun kapağındadır.
 >
 > Zaman ayırdığınız için teşekkür eder, saygılarımı sunarım.
 
@@ -65,10 +328,20 @@
 | --- | --- | --- |
 | 3 dk | Sistemi çalışırken izlemek | [Tanıtım filmi](#film) |
 | 5 dk | Problemi, yöntemi ve sonuçları okumak | [Teknik rapor, Bölüm 1](docs/RAPOR.md#1-özet) ([PDF](docs/RAPOR.pdf)) |
-| 5 dk | Kendi bilgisayarında çalıştırmak | [Hızlı başlangıç](#hizli) |
+| 5 dk | Kendi bilgisayarında çalıştırmak | [Kurulum ve Çalıştırma](#kurulum) |
 | 10 dk | Tespit yöntemlerini ve ölçümleri incelemek | [Bölüm 4](docs/RAPOR.md#4-tespit-yöntemleri-ve-kuramsal-temel), [Bölüm 6](docs/RAPOR.md#6-deneysel-çalışma) |
 | 3 dk | Sürecin ve güvenlik denetiminin özeti | [Neden yeni depo](#depo), [Nasıl hazırlandı](#surec) |
 | 5 dk | Kodun çekirdeğini okumak | [`detection.py`](server/app/detection.py), [`series.py`](server/app/series.py), [`agent.py`](agent/sentinel_agent/agent.py) |
+
+**Puanlama ölçütleri ve karşılıkları**
+
+| Ölçüt | Ağırlık | Nerede incelenir |
+| --- | --- | --- |
+| Teorik doğruluk ve algoritma mimarisi | %30 | [Rapor, Bölüm 4](docs/RAPOR.md#4-tespit-yöntemleri-ve-kuramsal-temel): yöntemlerin kuramsal temeli; [`detection.py`](server/app/detection.py), [`series.py`](server/app/series.py); [Mimari](#mimari) |
+| Kod kalitesi ve modülerlik | %25 | [Proje Yapısı](#yapi); 632 Python ve 65 panel testi ([Testler](#testler)); `ruff` ve `mypy` denetimi |
+| Deneysel başarım ve analiz | %25 | [Rapor, Bölüm 6](docs/RAPOR.md#6-deneysel-çalışma), [Deneyler](#deneyler); sonuçlar [`experiments/results`](experiments/results) içinde ve yeniden üretilebilir |
+| Teknik proje raporu | %12 | [PDF](docs/RAPOR.pdf), [kaynağı](docs/RAPOR.md) |
+| Demo ve sunum, arayüz | %8 | [Tanıtım filmi](#film), [sunum](docs/SUNUM.pptx), [Ekran Görüntüleri](#ekran); canlı deneme için [Kurulum](#kurulum) |
 
 **İstenenler ve karşılıkları**
 
@@ -104,29 +377,15 @@ gereksinimlerle yeniden tasarlanmıştır:
   <br><sub>Film 1.4 sürümünü gösterir. Filmdeki bilgisayarlar, kişiler ve adresler kurgudur (gösterim verisi).</sub>
 </p>
 
-<a id="hizli"></a>
-
-## ⚡ Hızlı başlangıç
-
-```bash
-git clone https://github.com/mach2furkan/sentinel.git && cd sentinel
-python3 -m venv .venv && source .venv/bin/activate  # Windows: python -m venv .venv, ardından .venv\Scripts\activate
-pip install -r requirements.txt
-python run.py                                         # → http://localhost:8000
-```
-
-> [!TIP]
-> PostgreSQL kurulu değilse dert etmeyin: `run.py` onu Docker üzerinde kendisi başlatır. Önce her şeyin hazır olup olmadığını görmek için `python run.py --check`.
-
 ## 🧾 Bir bakışta
 
 | | |
 | --- | --- |
 | Ne yapar | Bilgisayarlardan ölçüm, süreç, ağ, güvenlik ve günlük verisi toplar; 79 tespit kuralıyla uyarı üretir |
 | Nasıl çalıştırılır | `pip install -r requirements.txt` ve `python run.py` |
-| Nerede çalışır | Sunucu: Python ve PostgreSQL bulunan her sistem. Ajan: Windows, Linux, macOS |
+| Nerede çalışır | Sunucu: Windows, Linux, macOS (Python 3.11 ve üzeri). Ajan: Windows, Linux, macOS |
 | Veri | Yalnızca gerçek ajanların gönderdiği veriler; benzetilmiş bilgisayar veya örnek veri yoktur |
-| Doğrulama | 630 Python ve 65 panel testi, tip denetimi; üç işletim sisteminde çalıştırılan ajan; gerçek veriyle tespit doğrulaması |
+| Doğrulama | 632 Python ve 65 panel testi, tip denetimi; üç işletim sisteminde çalıştırılan ajan; gerçek veriyle tespit doğrulaması |
 | Lisans | [MIT](LICENSE); üçüncü taraf bileşenler [ayrı listede](THIRD_PARTY_NOTICES.md) |
 
 <p align="center">
@@ -225,6 +484,9 @@ Commit'lerin tamamı, saatleri ve satır sayılarıyla [Geliştirme Süreci](doc
 
 ## 🆕 1.4 sürümündeki yenilikler
 
+**1.4.2 (kurulum):** ayrıca PostgreSQL veya Docker kurmadan çalışır; veritabanı programları `pip` ile gelir. Kurulum adımları üç
+işletim sisteminde kendiliğinden denenir.
+
 **1.4.1 (güvenlik):** oturum belirteci artık sunucu günlüklerine düşmez, çıkış yapınca canlı bağlantı da kapanır, Kibana yalnızca
 kurulduğu bilgisayardan açılır, kapsayıcı imajları güncellendi. Ayrıntılar [sürüm notlarındadır](CHANGELOG.md).
 
@@ -263,12 +525,12 @@ Panelin kullanımı ekran görüntüleriyle [kullanım kılavuzunda](docs/KULLAN
 <summary><b>📚 İçindekiler</b></summary>
 
 
+- [🚀 Kurulum ve Çalıştırma](#kurulum)
+- [📁 Proje Yapısı](#yapi)
 - [🎓 Değerlendirme Rehberi](#degerlendirme)
-- [⚡ Hızlı Başlangıç](#hizli)
 - [🛡️ Bu Depo Neden Yeni Açıldı](#depo)
 - [📅 Nasıl Hazırlandı](#surec)
 - [🆕 1.4 Sürümündeki Yenilikler](#yenilikler)
-- [🚀 Kurulum ve Çalıştırma](#kurulum)
 - [🐳 Tüm Bileşenlerle Çalıştırma (Docker Compose)](#docker)
 - [🧪 Testler](#testler)
 - [🔬 Deneyler](#deneyler)
@@ -283,116 +545,9 @@ Panelin kullanımı ekran görüntüleriyle [kullanım kılavuzunda](docs/KULLAN
 - [🔐 Güvenlik Notları](#guvenlik)
 - [✅ Doğrulama Durumu](#dogrulama)
 - [⚠️ Bilinen Sınırlılıklar](#sinirliliklar)
-- [📁 Proje Yapısı](#yapi)
 - [⚖️ Lisans](#lisans)
 
 </details>
-
-<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
-
-<a id="kurulum"></a>
-
-## 🚀 Kurulum ve Çalıştırma
-
-### Gereksinimler
-
-| Gereksinim | Sürüm | Açıklama |
-| --- | --- | --- |
-| Python | 3.11 veya üzeri | 3.11, 3.12, 3.13 ve 3.14 ile denenmiştir |
-| PostgreSQL | 14 veya üzeri | Kurulu değilse Docker yeterlidir; `run.py` PostgreSQL'i Docker üzerinde kendisi başlatır |
-| Docker | isteğe bağlı | PostgreSQL kurulu değilse veya tüm bileşenler (Elasticsearch, Kibana, Grafana) çalıştırılacaksa gerekir |
-| Node.js | isteğe bağlı | Yalnızca web paneli değiştirilecekse gerekir; panelin hazır derlemesi depoda yer alır (`web/dist`) |
-
-Veri indirme veya veri hazırlama adımı yoktur. Veritabanı tabloları sunucu ilk açıldığında kendiliğinden
-oluşturulur; deneyler kendi verisini sabit tohum değerleriyle üretir.
-
-### Adımlar
-
-```bash
-# 1. Depoyu klonlayın
-git clone https://github.com/mach2furkan/sentinel.git
-cd sentinel
-
-# 2. Sanal ortam oluşturun ve etkinleştirin
-python3 -m venv .venv                # Windows: python -m venv .venv
-source .venv/bin/activate            # Windows: .venv\Scripts\activate
-
-# 3. Bağımlılıkları kurun
-pip install -r requirements.txt
-
-# 4. Çalıştırın
-python run.py
-```
-
-`run.py` sırasıyla şunları yapar:
-
-1. `.env` dosyası yoksa `.env.example` üzerinden oluşturur ve gizli değerleri rastgele üretir.
-2. PostgreSQL'i bulur: önce `SENTINEL_DATABASE_URL` değişkenine, sonra bu bilgisayardaki PostgreSQL servisine
-   (`localhost:5432`) bakar; ikisi de yoksa Docker üzerinde bir PostgreSQL kapsayıcısı başlatır.
-3. Sunucuyu ve web panelini başlatır, bu bilgisayarı izleyen ajanı çalıştırır. Panelde yalnızca gerçek
-   ajanların gönderdiği veriler görünür; sistemde benzetilmiş bilgisayar veya örnek veri bulunmaz.
-4. Panel adresini ve yönetici hesabını ekrana yazar.
-
-Panel http://localhost:8000 adresinde açılır. Kullanıcı adı ve parola betiğin çıktısında ve `.env` dosyasında
-(`SENTINEL_ADMIN_USERNAME`, `SENTINEL_ADMIN_PASSWORD`) yer alır. İlk uyarılar birkaç saniye içinde, istatistiksel
-anomali uyarıları taban dönemi oluştuktan sonra (yaklaşık beş dakika) görünür. Durdurmak için Ctrl+C yeterlidir.
-
-Kurulumda bir sorun olup olmadığını çalıştırmadan görmek için:
-
-```bash
-python run.py --check
-```
-
-Komut Python sürümünü, bağımlılıkları, `.env` dosyasını, PostgreSQL erişimini, panel derlemesini, portu ve
-Docker'ı denetler; her satırda TAMAM, UYARI veya HATA yazar.
-
-| Komut | Davranış |
-| --- | --- |
-| `python run.py` | Sunucu, panel ve bu bilgisayarı izleyen ajan |
-| `python run.py --check` | Ön koşulları denetler, hiçbir şey başlatmaz |
-| `python run.py --port 8001` | Farklı port (8000 kullanımdaysa) |
-| `python run.py --host 0.0.0.0` | Ağdaki diğer bilgisayarların ajanlarından bağlantı kabul eder |
-| `python run.py --no-agent` | Yerel ajanı başlatmaz |
-| `python run.py --docker` | Tüm bileşenleri Docker Compose ile çalıştırır |
-| `python run.py --backup [DOSYA]` | Veritabanının tamamını tek dosyaya yedekler; sunucu çalışırken de kullanılabilir |
-| `python run.py --restore DOSYA` | Yedeği geri yükler; onay ister, sunucu kapalı olmalıdır |
-
-Docker Compose kurulumunda yedek sunucu kapsayıcısının içinde alınır:
-
-```bash
-docker compose exec server python -m app.archive backup /tmp/sentinel.zip
-docker compose cp server:/tmp/sentinel.zip .
-```
-
-Yedek dosyası parola özetlerini ve toplanan verileri içerir; güvenli bir yerde saklanmalıdır.
-
-### Ortam değişkenleri
-
-Ayarlar `.env` dosyasından okunur; örnek değerler `.env.example` dosyasındadır. Dosyayı elle hazırlamak için:
-
-```bash
-cp .env.example .env                 # Windows: copy .env.example .env
-```
-
-`degistirin-` ile başlayan tüm değerler değiştirilmelidir. Kendi PostgreSQL sunucunuzu kullanmak için dosyaya
-bağlantı adresini ekleyin:
-
-```
-SENTINEL_DATABASE_URL=postgresql+asyncpg://KULLANICI:PAROLA@localhost:5432/sentinel
-```
-
-Belirtilen veritabanı yoksa betik tarafından oluşturulur. `.env` dosyası depoya eklenmez.
-
-### Sık karşılaşılan durumlar
-
-| Durum | Çözüm |
-| --- | --- |
-| `PostgreSQL bulunamadı` | Docker Desktop'ı başlatın veya `SENTINEL_DATABASE_URL` değerini `.env` dosyasına ekleyin |
-| `8000 numaralı port kullanımda` | `python run.py --port 8001` |
-| Panelde giriş reddediliyor | Yönetici hesabı yalnızca boş veritabanında oluşturulur. Veritabanı daha önce başka bir parolayla kullanıldıysa o parolayı kullanın veya farklı bir veritabanı adresi verin |
-| Süreç günlükleri | `.sentinel/logs/` dizinindeki `sunucu.log`, `ajan.log` |
-
-<p align="right"><a href="#top">⬆ başa dön</a></p>
 
 <p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
@@ -438,11 +593,11 @@ komutu kullanılır.
 python -m pytest
 ```
 
-Komut depo kök dizininden çalıştırılır; sunucu, ajan ve çalıştırma betiği testlerinin tamamını (630 test)
+Komut depo kök dizininden çalıştırılır; sunucu, ajan ve çalıştırma betiği testlerinin tamamını (632 test)
 kapsar; sunucu ve ajan kodunun yaklaşık %95'ini çalıştırır. API testleri gerçek bir PostgreSQL veritabanı kullanır: adres `SENTINEL_TEST_DATABASE_URL`
 değişkeninden okunur (varsayılan `postgresql+asyncpg://localhost:5432/sentinel_test`), veritabanı yoksa
-oluşturulur ve her çalıştırmada sıfırlanır. PostgreSQL'e ulaşılamazsa API testleri atlanır; tespit motoru ve
-ajan testleri veritabanı gerektirmez.
+oluşturulur ve her çalıştırmada sıfırlanır. Kurulu bir PostgreSQL yoksa testler için ayrı bir gömülü sunucu başlatılır;
+tespit motoru ve ajan testleri veritabanı gerektirmez.
 
 Kod biçimi, olası hatalar ve tipler için (araçlar `pip install ruff mypy` ile kurulur):
 
@@ -484,20 +639,20 @@ python experiments/validate_real.py
 # Tespit yöntemleri: veritabanı gerekmez, yaklaşık bir buçuk dakika sürer
 python experiments/evaluate_detection.py
 
-# Veri kabul yük testi: PostgreSQL gerekir, yaklaşık bir buçuk dakika sürer
+# Veri kabul yük testi: gerçek sunucu ve PostgreSQL ile, yaklaşık bir buçuk dakika sürer
 python experiments/benchmark_ingest.py
 
 # Aynı yük testi, geçmiş penceresi kapalıyken (karşılaştırma için; sonuç ayrı dosyaya yazılır)
 python experiments/benchmark_ingest.py --history-cache-hosts 0 --no-figures --output experiments/results/ingest-before-window.json
 
-# Kesinti dayanıklılığı: gerçek sunucu ve gerçek ajan, PostgreSQL gerekir, yaklaşık dokuz dakika sürer
+# Kesinti dayanıklılığı: gerçek sunucu ve gerçek ajan, yaklaşık dokuz dakika sürer
 python experiments/validate_resilience.py
 ```
 
 Betikler üretimdeki tespit fonksiyonlarını doğrudan çağırır, tohum değerleri sabittir. Sonuçlar
 `experiments/results/` dizinine JSON olarak, grafikler `docs/figures/` dizinine yazılır. Yük testi kendi sunucu
 sürecini `SENTINEL_BENCH_DATABASE_URL` ile belirtilen ayrı bir veritabanında başlatır (varsayılan
-`postgresql+asyncpg://localhost:5432/sentinel_bench`); bu veritabanı her çalıştırmada sıfırlanır.
+`postgresql+asyncpg://localhost:5432/sentinel_bench`, kurulu PostgreSQL yoksa gömülü sunucu); bu veritabanı her çalıştırmada sıfırlanır.
 
 Varsayılan ayarlarda özet sonuçlar:
 
@@ -1190,13 +1345,13 @@ bekler; ajan uç noktaları ajanın kendi erişim anahtarını kullanır.
 
 | Ne | Nasıl doğrulandı | Sonuç |
 | --- | --- | --- |
-| Otomatik testler | `python -m pytest`, Python 3.11, 3.12 ve 3.13 ile, gerçek PostgreSQL 16 üzerinde; kapsam eşiği %80 | 630 test geçiyor |
+| Otomatik testler | `python -m pytest`, Python 3.11, 3.12 ve 3.13 ile, gerçek PostgreSQL 16 üzerinde; kapsam eşiği %80 | 632 test geçiyor |
 | Statik denetim | `ruff check .` ve `mypy` | Hatasız |
 | Yetkilendirme (1.4.1) | API tanımındaki 203 işlem oturumsuz, tüm yönetim işlemleri izleyici hesabıyla çağrıldı | Oturumsuz yalnızca dört açık uç nokta yanıt verdi; izleyici hiçbir şeyi değiştiremedi |
 | Canlı bağlantı (1.4.1) | Panel Chrome'da açıldı, sunucu günlüğü incelendi | Bağlantı kuruldu; panelin bağlantısı günlüğe belirteç yazmadı |
 | Bağımlılık açıkları (29 Aralık 2026) | `pip-audit` ve `npm audit` | Panelde yok; Python'da yalnızca deney grafiklerinin kullandığı Pillow'da düzeltmesi yayımlanmamış bir kayıt (CVE-2026-137940) |
-| Ajan toplayıcıları | `python -m sentinel_agent --once`, GitHub Actions üzerinde Linux, Windows Server 2025 ve macOS çalıştırıcılarında (son çalışma 19 Aralık 2026) | Üçünde de tüm toplayıcılar hatasız; sonradan eklenen hesap ve yazılım toplayıcıları bu çalışmada yoktu |
-| Klonla ve çalıştır | Depodaki dosyalar boş Python 3.11 ve 3.12 kapsayıcılarına kopyalanıp bu belgedeki adımlar uygulandı | Kurulum, testler ve `python run.py` başarılı; ajan çevrimiçi |
+| Ajan toplayıcıları | `python -m sentinel_agent --once`, GitHub Actions üzerinde Linux, Windows ve macOS çalıştırıcılarında (29 Aralık 2026) | Üçünde de hatasız |
+| Klonla ve çalıştır (1.4.2) | Bu belgedeki adımlar GitHub Actions'ta Linux (Python 3.11), Windows (3.12 ve 3.14) ve macOS (3.13) üzerinde uygulanır; `tools/smoke_run.py` panele girer ve ajan verisini bekler | Dördünde de başarılı |
 | Docker Compose yığını | `python run.py --docker` ile altı servis, bu bilgisayarı izleyen ajanla çalıştırıldı | Panel, Kibana ve Grafana veriyi gösterdi; 1.4.1 ile güncellenen imajlarla yeniden denenmedi |
 | Tespit kuralları, gerçek veri | `experiments/validate_real.py`: gerçek işlemci, süreç ve trafik yükleri | 6 yükün 6'sı 15 ile 20 saniyede yakalandı; yük dışında alarm yok |
 | Kesinti dayanıklılığı | `experiments/validate_resilience.py`: gerçek sunucu ve gerçek ajan, sunucu kesintisi, ajanın öldürülmesi ve yanıtın kaybolması | Üretilen 24 olayın 24'ü sırasıyla ve bir kez ulaştı |
@@ -1209,7 +1364,7 @@ bekler; ajan uç noktaları ajanın kendi erişim anahtarını kullanır.
 | Web paneli | 65 birim testi, TypeScript denetimi ve derleme | Başarılı |
 
 Testler, statik denetim, kısa deneyler ve panel derlemesi `.github/workflows/ci.yml` dosyasında GitHub Actions için tanımlıdır.
-İş akışı geliştirme deposunda 19 Aralık 2026'dan sonra başlatılamamıştır, bu depoda **Actions** sekmesinden elle de başlatılabilir; 1.4 ve 1.4.1 sürümlerinin denetimleri yerelde çalıştırılmıştır.
+Her gönderimde kendiliğinden çalışır, **Actions** sekmesinden elle de başlatılabilir; sonuçlar orada herkese açıktır.
 
 <p align="right"><a href="#top">⬆ başa dön</a></p>
 
@@ -1258,105 +1413,6 @@ Testler, statik denetim, kısa deneyler ve panel derlemesi `.github/workflows/ci
   yapana bırakılmıştır.
 
 Ayrıntılı tartışma [teknik raporun yedinci bölümündedir](docs/RAPOR.md#7-sınırlılıklar).
-
-<p align="right"><a href="#top">⬆ başa dön</a></p>
-
-<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
-
-<a id="yapi"></a>
-
-## 📁 Proje Yapısı
-
-<details open>
-<summary><b>🌳 Dizin ağacını aç</b></summary>
-
-```
-run.py                  Ana çalıştırma betiği
-requirements.txt        Tüm Python bağımlılıkları
-pyproject.toml          Proje tanımı, test ve biçim ayarları
-LICENSE                 MIT lisansı
-CHANGELOG.md            Sürüm notları
-SECURITY.md             Güvenlik açığı bildirme
-THIRD_PARTY_NOTICES.md  Üçüncü taraf bileşenler ve lisansları
-.env.example            Ortam değişkenleri için örnek dosya
-agent/                  İstemci ajanı
-  sentinel_agent/
-    collectors/         Ölçüm, süreç, güvenlik, bütünlük, USB, yazılım ve günlük toplayıcıları
-    agent.py            Zamanlama, arabellek ve gönderim döngüsü
-    client.py           Sunucuyla HTTP iletişimi ve hata sınıflandırması
-    spool.py            Gönderilemeyen olayların diskte saklanması
-    storage.py          Durum dosyalarının bölünmez ve yalnızca sahibine açık yazılması
-    config.py           Yapılandırmanın okunması ve doğrulanması
-    doctor.py           Sunucuya giden yolun adım adım denetimi
-  tests/                Raporlama döngüsü, HTTP istemcisi, toplayıcılar, yapılandırma ve olay saklama testleri
-  install-windows.ps1   Windows kurulum betiği
-server/                 Merkezi sunucu
-  app/
-    api/                REST uç noktaları
-    detection.py        Tespit kuralları ve risk puanı
-    series.py           Ölçüm geçmişinin kayan penceresi ve artımlı istatistik
-    history.py          Pencerelerin bellekte tutulması ve veritabanıyla eşitlenmesi
-    sanitize.py         Ajan verisinin sunucuya girerken onarılması
-    rules.py            Kural kataloğu, MITRE ATT&CK eşlemesi ve taktik matrisi
-    posture.py          Güvenlik duruş puanı (sıkılaştırma denetimleri)
-    insights.py         Uyarı kanıtı, kimlik doğrulama izleme, kural etkinliği, zaman çizelgesi
-    ops.py              Erişilebilirlik, kapasite tahmini, süreç geçmişi, temel durum sapması, oturumlar
-    fleet.py            Filo geneli sorgular: tehdit avı, envanterler, bağlantı haritası, risk eğilimi, müdahale süreleri
-    mutes.py            Kuralların süreli susturulması
-    audit.py            Yönetici işlem kaydı ve özet zinciri
-    readiness.py        Kurulum denetimi ve hazırlık puanı
-    duty.py             Nöbet çizelgesi, haftalık rapor, toplu kesinti
-    clock.py            Kurulumun saat dilimi
-    notifier.py         Webhook, e-posta ve syslog bildirimleri, gönderim sonuçları
-    alerting.py         Sessiz saatler, yükseltme ve kendiliğinden vaka
-    upkeep.py           Günlük veritabanı yedeği ve işlem kaydı mührü
-    estate.py           Varlık önceliği, müdahale eğilimi ve eşik önerileri
-    network.py          Panelin ağ kısıtlaması
-    software_policy.py  Yasak program ve en düşük sürüm kuralları
-    exports.py          CycloneDX, STIX, ATT&CK Navigator, iCalendar ve vaka belgesi
-    passwords.py        Parola ilkesi
-    privacy.py          Kişisel veri envanteri, veri kopyası ve anonimleştirme
-    archive.py          Veritabanı yedeği ve geri yükleme
-    automation.py       Özel kurallar, göstergeler, eşik profilleri ve bakım planları
-    governance.py       Müdahale hedefleri, kural isabeti, uyumluluk, yönetici özeti, günlük özet
-    playbooks.py        Müdahale kılavuzları
-    policy.py           Panelden değiştirilen ilke ayarları
-    software.py         Yazılım envanteri ve değişikliklerinin saptanması
-    twofactor.py        İki adımlı doğrulama (TOTP) ve kurtarma kodları
-    telemetry.py        Prometheus ölçümleri
-    middleware.py       Güvenlik başlıkları ve istek boyutu sınırı
-    shipper.py          Elasticsearch log aktarımı
-    models.py           Veritabanı şeması (ekleri: *_models.py)
-    schema.py           Var olan veritabanının açılışta güncellenmesi
-    web.py              Derlenmiş panelin API sürecinden sunulması
-  tests/                Tespit motoru, kayan pencere, API, girdi onarımı, yinelenen teslim ve panel sunumu testleri
-tests/                  Çalıştırma betiği testleri
-web/                    Yönetim paneli (React)
-  tests/                Biçim yardımcıları ve istek sarmalayıcısı testleri
-  dist/                 Panelin hazır derlemesi
-experiments/            Deney betikleri ve sonuçları
-  validate_real.py      Tespit kurallarının bu bilgisayarın gerçek ölçümleriyle doğrulanması
-  validate_resilience.py Kesinti dayanıklılığının gerçek sunucu ve gerçek ajanla ölçülmesi
-  synthetic.py          Etiketli sentetik veri üreteçleri
-  evaluate_detection.py Tespit yöntemlerinin değerlendirilmesi
-  benchmark_ingest.py   Veri kabul yük testi
-  load_payloads.py      Yük testinin istek gövdeleri
-  results/              Ölçüm sonuçları (JSON)
-docs/
-  GELISTIRME_SURECI.md  Commit geçmişi ve Gantt çizelgesi
-  RAPOR.md              Teknik proje raporu (PDF sürümü: RAPOR.pdf)
-  KULLANIM_KILAVUZU.md  Panelin ekran görüntülü kullanım kılavuzu
-  SUNUM.pptx            Proje sunumu
-  TESLIM.md             Teslim kılavuzu: içerik, kapaklı rapor, sunum akışı
-  figures/              Deney grafikleri
-  screenshots/          Panel ve Grafana ekran görüntüleri (kurgusal gösterim verisiyle)
-deploy/                 Grafana ve Kibana hazır yapılandırmaları
-tools/                  Ekran görüntüsü, PDF rapor ve lisans metni araçları
-.github/workflows/      Sürekli tümleştirme (biçim ve tip denetimi, testler ve kapsam, kısa deneyler, panel testleri; ajan Linux, Windows ve macOS üzerinde)
-docker-compose.yml      Tüm bileşenleri ayağa kaldıran tanım
-```
-
-</details>
 
 <p align="right"><a href="#top">⬆ başa dön</a></p>
 

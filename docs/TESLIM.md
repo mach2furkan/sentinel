@@ -23,7 +23,7 @@ Depo herkese açıktır; ad, numara ve okul bilgisi depoya yazılmaz, hocaya kap
 
 ```bash
 python tools/build_report_pdf.py --author "Ad Soyad" --number "Numara" --school "Okul" \
-    --department "Bölüm" --course "Ders" --advisor "Danışman" --date "GG.AA.YYYY" --output Teslim-Raporu.pdf
+    --department "Bölüm" --course "Ders" --advisor "Danışman" --repo "https://github.com/mach2furkan/sentinel" --date "GG.AA.YYYY" --output Teslim-Raporu.pdf
 ```
 
 `Teslim-*.pdf` dosyaları depoya eklenmez.
@@ -47,7 +47,7 @@ görünür. Bu yüzden:
 
 ## Teslimden önce
 
-1. `python run.py --check` ön koşulları denetler.
+1. `python run.py --check` ön koşulları denetler; `python tools/smoke_run.py` sistemi başlatıp panele girer ve kapatır.
 2. `python -m pytest` tüm Python testlerini, `cd web && npm ci && npm test` panel testlerini çalıştırır.
 3. `python run.py` ile panel açılır; giriş bilgileri komutun çıktısındadır.
 4. Panelde **Kurulum Denetimi** sayfası eksik kalan ayarları gösterir.

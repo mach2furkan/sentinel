@@ -9,14 +9,16 @@ Depo klonlandıktan ve bağımlılıklar kurulduktan sonra sistemi tek komutla a
     python run.py --docker     Elasticsearch, Kibana ve Grafana dahil tüm bileşenler (Docker Compose)
 
 Yerel kipte PostgreSQL şu sırayla aranır: SENTINEL_DATABASE_URL değişkeni, bu
-bilgisayardaki PostgreSQL servisi, Docker üzerinde başlatılan bir PostgreSQL
-kapsayıcısı. Tüm yollar bu dosyanın bulunduğu dizine göre çözülür.
+bilgisayardaki PostgreSQL servisi, daha önce oluşturulmuş Docker kapsayıcısı, pip ile
+kurulan gömülü PostgreSQL, yeni bir Docker kapsayıcısı. Bu nedenle ayrıca veritabanı
+kurmak gerekmez. Tüm yollar bu dosyanın bulunduğu dizine göre çözülür.
 """
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import atexit
 import getpass
 import json
 import os
@@ -46,6 +48,8 @@ MINIMUM_PYTHON = (3, 11)
 POSTGRES_IMAGE = "postgres:16-alpine"
 POSTGRES_CONTAINER = "sentinel-local-postgres"
 POSTGRES_PORT = 54329
+EMBEDDED_PORT = 54330
+MINIMUM_POSTGRES = 14
 DOCKER_PANEL_URL = "http://localhost:8080"
 
 
@@ -94,29 +98,34 @@ def add_missing_secrets() -> None:
     info(".env dosyasına yeni gizli değerler eklendi: " + ", ".join(missing))
 
 
+def fill_placeholders(text: str) -> tuple[str, list[str]]:
+    """The text of an environment file with a random value in place of every example secret, and the changed keys."""
+    lines, changed = [], []
+    for line in text.splitlines():
+        key, separator, value = line.partition("=")
+        if separator and not line.lstrip().startswith("#") and value.strip().strip("\"'").startswith(PLACEHOLDER):
+            line = f"{key}={secrets.token_urlsafe(24)}"
+            changed.append(key.strip())
+        lines.append(line)
+    return "\n".join(lines) + "\n", changed
+
+
 def ensure_env() -> dict[str, str]:
     """Create .env from .env.example on first run, replacing every placeholder with a random value."""
     if not ENV_FILE.exists():
         if not ENV_EXAMPLE.is_file():
             raise SetupError(".env.example dosyası bulunamadı. Depo eksik klonlanmış olabilir.")
-        lines = []
-        for line in ENV_EXAMPLE.read_text(encoding="utf-8").splitlines():
-            key, separator, value = line.partition("=")
-            if separator and not line.lstrip().startswith("#") and value.strip().startswith(PLACEHOLDER):
-                line = f"{key}={secrets.token_urlsafe(24)}"
-            lines.append(line)
-        ENV_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        ENV_FILE.write_text(fill_placeholders(ENV_EXAMPLE.read_text(encoding="utf-8"))[0], encoding="utf-8")
         info(".env dosyası .env.example üzerinden oluşturuldu; gizli değerler rastgele üretildi.")
     else:
+        # A file copied by hand (cp .env.example .env) still holds the example secrets; they are never used as they are.
+        text, changed = fill_placeholders(ENV_FILE.read_text(encoding="utf-8"))
+        if changed:
+            ENV_FILE.write_text(text, encoding="utf-8")
+            info(".env dosyasındaki örnek değerlerin yerine rastgele gizli değerler yazıldı: " + ", ".join(changed))
         add_missing_secrets()
 
     values = read_env(ENV_FILE)
-    unresolved = [key for key, value in values.items() if value.startswith(PLACEHOLDER)]
-    if unresolved:
-        raise SetupError(
-            ".env dosyasında değiştirilmemiş örnek değerler var: " + ", ".join(unresolved)
-            + ". Değerleri düzenleyin veya dosyayı silip betiği yeniden çalıştırın."
-        )
     # Variables already set in the shell take precedence over the file.
     for key in list(values):
         if os.environ.get(key):
@@ -135,7 +144,9 @@ async def _probe_database(url: str) -> None:
     from sqlalchemy.engine import make_url
 
     parsed = make_url(url)
-    options = {"host": parsed.host, "port": parsed.port, "user": parsed.username, "password": parsed.password}
+    # A server reached through a socket is named in the query of the address.
+    host = parsed.host or parsed.query.get("host")
+    options = {"host": host, "port": parsed.port, "user": parsed.username, "password": parsed.password}
     options = {key: value for key, value in options.items() if value is not None}
     try:
         connection = await asyncpg.connect(database=parsed.database, timeout=5, **options)
@@ -146,7 +157,10 @@ async def _probe_database(url: str) -> None:
         finally:
             await admin.close()
         connection = await asyncpg.connect(database=parsed.database, timeout=5, **options)
+    version = connection.get_server_version().major
     await connection.close()
+    if version < MINIMUM_POSTGRES:
+        raise RuntimeError(f"PostgreSQL {version} çok eski, en az {MINIMUM_POSTGRES} gerekli")
 
 
 def database_error(url: str) -> str | None:
@@ -156,6 +170,116 @@ def database_error(url: str) -> str | None:
     except Exception as exc:  # noqa: BLE001 - every failure is reported the same way
         return f"{type(exc).__name__}: {exc}".strip().splitlines()[0]
     return None
+
+
+def embedded_programs() -> Path | None:
+    """The directory of the PostgreSQL programs the pixeltable-pgserver package brings, if it is installed."""
+    import importlib.util
+
+    spec = importlib.util.find_spec("pixeltable_pgserver")
+    if spec is None or spec.origin is None:
+        return None
+    programs = Path(spec.origin).parent / "pginstall" / "bin"
+    return programs if programs.is_dir() else None
+
+
+class EmbeddedPostgres:
+    """A PostgreSQL server that needs no installation: its programs come with pip, its data stays in one directory.
+
+    It listens on this computer only and asks for a random password kept beside the data.
+    """
+
+    def __init__(self, directory: Path) -> None:
+        self.data = directory / "postgres"
+        self.key = directory / "postgres.key"
+        self.log = directory / "logs" / "postgres.log"
+        self.programs = embedded_programs()
+        self.started = False
+
+    def _run(self, program: str, *arguments: str, output: Path | None = None) -> int:
+        assert self.programs is not None
+        # The server inherits the output of pg_ctl and keeps it open: a pipe would never end, a file does no harm.
+        flags = {"creationflags": 0x08000200} if os.name == "nt" else {}  # own process group, no console window
+        with open(output or os.devnull, "ab") as handle:
+            return subprocess.run(  # noqa: S603 - fixed program, own arguments
+                [str(self.programs / program), *arguments], stdin=subprocess.DEVNULL, stdout=handle,
+                stderr=subprocess.STDOUT, timeout=180, check=False, **flags,  # type: ignore[call-overload]
+            ).returncode
+
+    def _create(self) -> None:
+        if not self.key.is_file():
+            descriptor = os.open(self.key, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(descriptor, "w", encoding="ascii") as handle:
+                handle.write(secrets.token_urlsafe(24))
+        # Created under another name first: an interrupted attempt leaves nothing that looks complete.
+        fresh = self.data.with_name("postgres.yeni")
+        shutil.rmtree(fresh, ignore_errors=True)
+        # The locale is fixed because initdb refuses names such as "Turkish_Türkiye.1254" of a Turkish Windows.
+        code = self._run("initdb", "-D", str(fresh), "-U", "sentinel", "--auth=scram-sha-256", f"--pwfile={self.key}",
+                         "--encoding=UTF8", "--locale=C", output=self.log)
+        if code:
+            raise SetupError(f"Gömülü PostgreSQL hazırlanamadı. Günlük: {self.log}")
+        with (fresh / "postgresql.conf").open("a", encoding="utf-8") as handle:
+            handle.write("\n# Sentinel\nlisten_addresses = '127.0.0.1'\nunix_socket_directories = ''\n")
+        fresh.rename(self.data)
+
+    def _port(self) -> int | None:
+        """The port of the server that is running on this directory, or None."""
+        if self._run("pg_ctl", "-D", str(self.data), "status"):
+            return None
+        try:
+            return int((self.data / "postmaster.pid").read_text(encoding="utf-8", errors="replace").splitlines()[3])
+        except (OSError, IndexError, ValueError):
+            return None
+
+    def start(self, database: str = "sentinel") -> str:
+        """Start the server unless it is running. Returns the address of the database."""
+        if self.programs is None:
+            raise SetupError("Gömülü PostgreSQL kurulu değil: pip install -r requirements.txt")
+        self.log.parent.mkdir(parents=True, exist_ok=True)
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            return self._start_as_root(database)
+        if not self.data.is_dir():
+            info("Gömülü PostgreSQL hazırlanıyor (yalnızca ilk çalıştırmada).")
+            self._create()
+        port = self._port()
+        if port is None:
+            port = EMBEDDED_PORT
+            while port_in_use("127.0.0.1", port):
+                port += 1
+            if self._run("pg_ctl", "-D", str(self.data), "-w", "-t", "120", "-s", "-o", f"-p {port}", "start", output=self.log):
+                raise SetupError(f"Gömülü PostgreSQL başlatılamadı. Günlük: {self.log}")
+            self.started = True
+            atexit.register(self.stop)
+        password = self.key.read_text(encoding="ascii").strip()
+        return f"postgresql+asyncpg://sentinel:{quote(password, safe='')}@127.0.0.1:{port}/{database}"
+
+    def _start_as_root(self, database: str) -> str:
+        """PostgreSQL refuses to run as root, as in a plain container. The package then uses an account of its own."""
+        from pixeltable_pgserver import get_server
+
+        self.data.mkdir(parents=True, exist_ok=True)
+        return get_server(self.data).get_uri(database=database, driver="asyncpg")
+
+    def stop(self) -> None:
+        if self.started:
+            self.started = False
+            self._run("pg_ctl", "-D", str(self.data), "-w", "-m", "fast", "stop")
+
+
+def tool_database(variable: str, database: str) -> str:
+    """The database of the tests and experiments: the one named by a variable, the local service or an embedded one.
+
+    They empty their database, so the embedded server is a different one from the server of the application.
+    Each has its own, so tests and experiments can run at the same time.
+    """
+    configured = os.environ.get(variable)
+    if configured:
+        return configured
+    local = f"postgresql+asyncpg://localhost:5432/{database}"
+    if embedded_programs() is None or database_error(local) is None:
+        return local
+    return EmbeddedPostgres(STATE_DIR / "deneme" / database).start(database)
 
 
 def docker_available() -> bool:
@@ -185,13 +309,16 @@ def compose_command() -> list[str]:
     )
 
 
-def start_docker_postgres(password: str) -> str:
-    url = f"postgresql+asyncpg://sentinel:{quote(password, safe='')}@127.0.0.1:{POSTGRES_PORT}/sentinel"
-    existing = subprocess.run(
+def docker_postgres_exists() -> bool:
+    return bool(subprocess.run(
         ["docker", "ps", "-a", "--filter", f"name=^{POSTGRES_CONTAINER}$", "--format", "{{.Names}}"],
         capture_output=True, text=True, check=False,
-    ).stdout.strip()
-    if existing:
+    ).stdout.strip())
+
+
+def start_docker_postgres(password: str) -> str:
+    url = f"postgresql+asyncpg://sentinel:{quote(password, safe='')}@127.0.0.1:{POSTGRES_PORT}/sentinel"
+    if docker_postgres_exists():
         subprocess.run(["docker", "start", POSTGRES_CONTAINER], capture_output=True, check=True)
     else:
         info(f"Docker üzerinde PostgreSQL başlatılıyor ({POSTGRES_IMAGE}, port {POSTGRES_PORT}).")
@@ -242,17 +369,31 @@ def resolve_database(env: dict[str, str]) -> str:
         info("PostgreSQL: bu bilgisayardaki servis kullanılıyor (localhost:5432, veritabanı: sentinel).")
         return local
 
-    if docker_available():
+    # A container of an earlier run holds data, so it stays in use.
+    docker = docker_available()
+    embedded_reason = "kurulu değil"
+    if not (docker and docker_postgres_exists()) and embedded_programs() is not None:
+        try:
+            url = EmbeddedPostgres(STATE_DIR).start()
+            embedded_reason = database_error(url) or ""
+            if not embedded_reason:
+                info("PostgreSQL: pip ile kurulan gömülü sunucu kullanılıyor (veriler: .sentinel/postgres).")
+                return url
+        except (SetupError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
+            embedded_reason = str(exc)
+        info(f"Gömülü PostgreSQL kullanılamadı: {embedded_reason}")
+
+    if docker:
         url = start_docker_postgres(env.get("POSTGRES_PASSWORD") or "sentinel")
         info(f"PostgreSQL: Docker kapsayıcısı kullanılıyor ({POSTGRES_CONTAINER}).")
         return url
 
     raise SetupError(
-        "PostgreSQL bulunamadı. Aşağıdaki seçeneklerden birini uygulayın:\n"
+        "PostgreSQL bulunamadı. Bağımlılıkları yeniden kurun (pip install -r requirements.txt) veya:\n"
         "  1. Docker Desktop'ı kurup başlatın; betik PostgreSQL'i kendisi çalıştırır.\n"
         "  2. PostgreSQL 14 veya üzerini kurun ve bağlantı adresini .env dosyasına ekleyin:\n"
         "     SENTINEL_DATABASE_URL=postgresql+asyncpg://KULLANICI:PAROLA@localhost:5432/sentinel\n"
-        f"Yerel servis denemesinin sonucu: {local_reason}"
+        f"Yerel servis denemesinin sonucu: {local_reason}\nGömülü PostgreSQL: {embedded_reason}"
     )
 
 
@@ -491,8 +632,8 @@ def check_items(args: argparse.Namespace) -> list[tuple[str, str, str]]:
 
     if ENV_FILE.exists():
         unresolved = [key for key, value in read_env(ENV_FILE).items() if value.startswith(PLACEHOLDER)]
-        items.append((".env dosyası", "fail" if unresolved else "ok",
-                      "değiştirilmemiş değerler: " + ", ".join(unresolved) if unresolved else "hazır"))
+        items.append((".env dosyası", "ok",
+                      "örnek gizli değerler ilk çalıştırmada rastgele değerlerle değiştirilecek" if unresolved else "hazır"))
     else:
         items.append((".env dosyası", "ok" if ENV_EXAMPLE.exists() else "fail",
                       "ilk çalıştırmada rastgele gizli değerlerle oluşturulacak" if ENV_EXAMPLE.exists() else ".env.example bulunamadı"))
@@ -508,6 +649,10 @@ def check_items(args: argparse.Namespace) -> list[tuple[str, str, str]]:
             database = ("fail", f"SENTINEL_DATABASE_URL: {reason}") if reason else ("ok", "SENTINEL_DATABASE_URL ile erişiliyor")
         elif database_error(local) is None:
             database = "ok", "bu bilgisayardaki PostgreSQL servisi kullanılacak"
+        elif docker and docker_postgres_exists():
+            database = "ok", "önceki Docker kapsayıcısı kullanılacak"
+        elif embedded_programs() is not None:
+            database = "ok", "kurulu servis yok; pip ile gelen gömülü PostgreSQL kullanılacak"
         elif docker:
             database = "ok", "Docker üzerinde kendiliğinden başlatılacak"
         else:
@@ -569,6 +714,9 @@ def main() -> int:
 
     # A plain termination request stops the child processes the same way Ctrl+C does.
     signal.signal(signal.SIGTERM, interrupt)
+
+    if hasattr(signal, "SIGBREAK"):  # Windows: Ctrl+Break
+        signal.signal(signal.SIGBREAK, interrupt)
 
     # Consoles with a legacy code page cannot print every Turkish letter; never fail on output.
     for stream in (sys.stdout, sys.stderr):

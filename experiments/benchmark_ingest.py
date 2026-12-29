@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import getpass
 import http.client
 import json
 import os
@@ -35,12 +34,12 @@ import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT)]
 
 from load_payloads import LoadHost  # noqa: E402
+from run import tool_database  # noqa: E402
 
 RESULTS_FILE = ROOT / "experiments" / "results" / "ingest.json"
 ENROLLMENT_KEY = "yuk-testi-kayit-anahtari"
@@ -49,10 +48,7 @@ AGENT_INTERVAL_SECONDS = 5
 
 
 def default_database_url() -> str:
-    return os.environ.get(
-        "SENTINEL_BENCH_DATABASE_URL",
-        f"postgresql+asyncpg://{quote(getpass.getuser(), safe='')}@localhost:5432/sentinel_bench",
-    )
+    return tool_database("SENTINEL_BENCH_DATABASE_URL", "sentinel_bench")
 
 
 def connection_options(url: str) -> tuple[str, dict]:

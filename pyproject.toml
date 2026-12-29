@@ -1,6 +1,6 @@
 [project]
 name = "sentinel"
-version = "1.4.1"
+version = "1.4.2"
 description = "Gerçek zamanlı merkezi sistem izleme, siber güvenlik ve anomali tespit platformu"
 readme = "README.md"
 requires-python = ">=3.11"

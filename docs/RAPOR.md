@@ -771,8 +771,8 @@ deploy/                 Grafana ve Kibana hazır yapılandırmaları
   bir saatle sınırlıdır.
 - **Yapılandırılabilirlik.** Tüm eşikler ve izleme listeleri panelden değiştirilebilir; değerler tür ve aralık
   denetiminden geçirilir ve bir sonraki değerlendirmede geçerli olur.
-- **Tek komutla çalıştırma.** `run.py` ortam dosyasını hazırlar, PostgreSQL'i bulur veya Docker üzerinde
-  başlatır, sunucuyu, paneli ve ajanı çalıştırır. Tüm yollar betiğin bulunduğu dizine göre çözülür.
+- **Tek komutla çalıştırma.** `run.py` ortam dosyasını hazırlar, PostgreSQL'i bulur veya `pip` ile gelen
+  gömülü sunucuyu başlatır, sunucuyu, paneli ve ajanı çalıştırır. Tüm yollar betiğin bulunduğu dizine göre çözülür.
 
 ### 5.3 Testler
 
@@ -801,10 +801,10 @@ deploy/                 Grafana ve Kibana hazır yapılandırmaları
 | Ajan | `agent/tests/test_collectors.py` | Dosya bütünlüğü (gerçek dosyalarla), harici depolama, durum dosyaları; ölçüm, süreç, bağlantı ve güvenlik toplayıcılarının testin çalıştığı bilgisayardaki çıktısı |
 | Panel sunumu | `server/tests/test_web.py` | Tek sayfa uygulaması yönlendirmesi, dizin dışına erişimin engellenmesi |
 | Panel metinleri | `tests/test_labels.py` | İşlem kaydına yazılan her işlemin panelde Türkçe adının bulunması |
-| Çalıştırma betiği | `tests/test_run.py` | Ortam dosyasının oluşturulması ve okunması, veritabanı denetimi |
+| Çalıştırma betiği | `tests/test_run.py` | Ortam dosyasının oluşturulması ve okunması, veritabanı denetimi, gömülü PostgreSQL'in kurulumsuz çalışması ve verisini koruması |
 | Web paneli | `web/tests/*.test.ts` | Tarih, sayı, boyut ve süre biçimleri; risk düzeyi sınırları; istek sarmalayıcısının oturum anahtarı, hata iletisi ve oturum sonu davranışı; SHA-256 özetinin parçalı hesabı |
 
-API testleri gerçek bir PostgreSQL veritabanı üzerinde çalışır; veritabanına erişilemediğinde atlanır. Toplam 630
+API testleri gerçek bir PostgreSQL veritabanı üzerinde çalışır; kurulu bir sunucu yoksa gömülü olanı başlatılır. Toplam 632
 test vardır ve tamamı geçmektedir; testler sunucu ve ajan kodundaki deyimlerin yaklaşık %95'ini çalıştırır
 (sunucuda %95'in üzerinde; ajanda kalan bölüm, testin çalıştığı işletim sistemine ait olmayan dallardır). Ajan
 testlerinde yalnızca sunucu bir kayıt nesnesiyle değiştirilir; toplayıcılar gerçektir ve testin çalıştığı
@@ -820,7 +820,7 @@ toplayıcılar her gönderimde üç işletim sisteminde gerçekten çalıştır�
 | Doğrulama | Yöntem | Sonuç |
 | --- | --- | --- |
 | Klonla ve çalıştır | Yalnızca depoya giren dosyalar temiz Python 3.11 ve 3.12 kapsayıcılarına kopyalanmış, README adımları baştan uygulanmıştır | Kurulum, testler ve `python run.py` başarılı; kapsayıcıyı izleyen ajan çevrimiçi |
-| PostgreSQL bulunmayan ortam | `run.py` veritabanını Docker üzerinde kendisi başlatmıştır | Başarılı |
+| PostgreSQL ve Docker bulunmayan ortam | README adımları GitHub Actions üzerinde Linux, Windows ve macOS çalıştırıcılarında uygulanmış, `tools/smoke_run.py` ile panele girilmiş ve ajan verisi beklenmiştir | Python 3.11, 3.12, 3.13 ve 3.14 ile başarılı; `run.py` gömülü PostgreSQL'i kullanmıştır |
 | Ajanın üç işletim sisteminde çalışması | `python -m sentinel_agent --once` GitHub Actions üzerinde Linux, Windows Server 2025 ve macOS çalıştırıcılarında yürütülmüştür | Üçünde de tüm toplayıcılar hatasız; Windows'ta 141 süreç, 67 dinleme noktası, güvenlik duvarı ve Microsoft Defender durumu okunmuştur |
 | Docker Compose yığını | `python run.py --docker` ile altı servis başlatılmış, geliştirme bilgisayarını izleyen ajanla çalıştırılmıştır | Kibana veri görünümleri ve Grafana veri kaynakları kendiliğinden oluşmuş; ajanın ölçümleri PostgreSQL'e ve Elasticsearch'e ulaşmış |
 

@@ -33,6 +33,7 @@ lisans dosyasıyla gelir. Yalnızca doğrudan bağımlılıklar listelenmiştir.
 | fastapi, pydantic, pydantic-settings, sqlalchemy, pyjwt | Sunucu | MIT |
 | uvicorn, httpx | Sunucu | BSD-3-Clause |
 | asyncpg, bcrypt, tzdata | Sunucu | Apache-2.0 |
+| pixeltable-pgserver | Gömülü PostgreSQL (PostgreSQL lisanslı programları içerir) | Apache-2.0 |
 | httpx, psutil | Ajan | BSD-3-Clause |
 | pytest, pytest-cov | Testler | MIT |
 | ruff, mypy | Kod denetimi | MIT |

@@ -1,5 +1,16 @@
 # Sürüm Notları
 
+## 1.4.2 (29 Aralık 2026)
+
+**Kurulum**
+
+- PostgreSQL veya Docker kurulu olmayan bilgisayarda da çalışır: PostgreSQL programları `requirements.txt` ile iner, `run.py`
+  sunucuyu yalnızca bu bilgisayara açık olarak başlatır ve kapanırken durdurur. Kurulu PostgreSQL ve önceki Docker kapsayıcısı
+  önceliklidir; var olan kurulumlar aynı veritabanını kullanmayı sürdürür.
+- `.env.example` elle kopyalandığında örnek gizli değerler hata vermek yerine rastgele değerlerle değiştirilir.
+- Testler ve deneyler kurulu PostgreSQL bulamazsa kendi gömülü sunucularını kullanır.
+- `tools/smoke_run.py`: kurulumu bir kullanıcı gibi dener. README adımları GitHub Actions'ta Windows, Linux ve macOS üzerinde çalıştırılır.
+
 ## 1.4.1 (29 Aralık 2026)
 
 **Güvenlik**

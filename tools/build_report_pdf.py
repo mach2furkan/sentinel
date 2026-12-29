@@ -58,7 +58,8 @@ PAGE = """<!doctype html>
   .cover .title {{ margin: auto 0; }}
   .cover .title strong {{ display: block; font-size: 32pt; color: #0f2747; }}
   .cover .title span {{ font-size: 14pt; }}
-  .cover table {{ width: 110mm; margin: 0 auto 14mm; font-size: 11pt; }}
+  .cover table {{ width: 130mm; margin: 0 auto 14mm; font-size: 11pt; }}
+  .cover th {{ white-space: nowrap; }}
   .math-block {{ margin: 8pt 0; break-inside: avoid; }}
 </style>
 <script>
@@ -114,7 +115,7 @@ def cover(details: argparse.Namespace) -> str:
     if not details.author:
         return ""
     rows = [("Hazırlayan", details.author), ("Öğrenci numarası", details.number), ("Ders", details.course),
-            ("Danışman", details.advisor), ("Tarih", details.date)]
+            ("Danışman", details.advisor), ("GitHub adresi", details.repo), ("Tarih", details.date)]
     table = "".join(f"<tr><th>{label}</th><td>{html.escape(value)}</td></tr>" for label, value in rows if value)
     school = "<br>".join(html.escape(value) for value in (details.school, details.department) if value)
     return (f'<section class="cover"><div class="school">{school}</div><div class="title"><strong>Sentinel</strong>'
@@ -125,7 +126,8 @@ def cover(details: argparse.Namespace) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description="docs/RAPOR.md dosyasından PDF üretir.")
     for name, text in (("author", "Hazırlayanın adı; verilirse kapak sayfası eklenir"), ("number", "Öğrenci numarası"),
-                       ("school", "Okul"), ("department", "Bölüm"), ("course", "Ders"), ("advisor", "Danışman"), ("date", "Tarih")):
+                       ("school", "Okul"), ("department", "Bölüm"), ("course", "Ders"), ("advisor", "Danışman"), ("repo", "GitHub adresi"),
+                       ("date", "Tarih")):
         parser.add_argument(f"--{name}", default="", help=text)
     parser.add_argument("--output", type=Path, default=TARGET, help="Yazılacak dosya")
     details = parser.parse_args()

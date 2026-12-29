@@ -2,8 +2,9 @@
 
 The database is named by SENTINEL_TEST_DATABASE_URL and is created when it is
 missing. Its tables are dropped and rebuilt at the start of every run, so it
-must never point at a database that holds real data. The API tests are skipped
-when PostgreSQL cannot be reached.
+must never point at a database that holds real data. Without the variable the local
+PostgreSQL service is used, otherwise the embedded one of run.py. The API tests are
+skipped when none of them can be reached.
 """
 
 import asyncio
@@ -11,7 +12,9 @@ import os
 
 import pytest
 
-TEST_DATABASE_URL = os.environ.get("SENTINEL_TEST_DATABASE_URL", "postgresql+asyncpg://localhost:5432/sentinel_test")
+from run import tool_database
+
+TEST_DATABASE_URL = tool_database("SENTINEL_TEST_DATABASE_URL", "sentinel_test")
 ENROLLMENT_KEY = "test-kayit-anahtari"
 ADMIN_PASSWORD = "test-yonetici-parolasi"
 METRICS_TOKEN = "test-olcum-anahtari"

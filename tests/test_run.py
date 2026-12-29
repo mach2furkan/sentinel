@@ -38,14 +38,16 @@ def test_first_run_creates_env_with_random_secrets(workspace):
     assert "# aciklama" in (workspace / ".env").read_text(encoding="utf-8")
 
 
-def test_existing_env_is_kept_and_unchanged_placeholders_are_refused(workspace):
+def test_existing_env_is_kept_and_copied_example_secrets_are_replaced(workspace):
     (workspace / ".env.example").write_text("SENTINEL_SECRET_KEY=degistirin-anahtar\n", encoding="utf-8")
     (workspace / ".env").write_text("SENTINEL_SECRET_KEY=benim-anahtarim\n", encoding="utf-8")
     assert run.ensure_env() == {"SENTINEL_SECRET_KEY": "benim-anahtarim"}
 
-    (workspace / ".env").write_text("SENTINEL_SECRET_KEY=degistirin-anahtar\n", encoding="utf-8")
-    with pytest.raises(run.SetupError, match="SENTINEL_SECRET_KEY"):
-        run.ensure_env()
+    # cp .env.example .env, as the README describes
+    (workspace / ".env").write_text("SENTINEL_SECRET_KEY=degistirin-anahtar\nSENTINEL_RETENTION_DAYS=30\n", encoding="utf-8")
+    values = run.ensure_env()
+    assert len(values["SENTINEL_SECRET_KEY"]) >= 32 and values["SENTINEL_RETENTION_DAYS"] == "30"
+    assert run.ensure_env() == values, "the generated value stays"
 
 
 def test_shell_variables_override_the_file(workspace, monkeypatch):
@@ -138,3 +140,47 @@ def test_restoration_asks_before_it_replaces_anything(archive_calls, monkeypatch
 def test_docker_mode_explains_where_the_backup_is_made():
     with pytest.raises(run.SetupError, match="docker compose exec"):
         run.run_archive(options(docker=True, backup=""), {})
+
+
+@pytest.mark.skipif(run.embedded_programs() is None or getattr(run.os, "geteuid", lambda: 1)() == 0, reason="gömülü PostgreSQL yok")
+def test_embedded_postgres_needs_no_installation_and_keeps_its_data(tmp_path):
+    import asyncio
+
+    import asyncpg
+
+    async def query(url, text):
+        connection = await asyncpg.connect(url.replace("+asyncpg", ""))
+        try:
+            return await connection.fetchval(text)
+        finally:
+            await connection.close()
+
+    # A folder of a real desktop: spaces and Turkish letters.
+    home = tmp_path / "Masaüstü ödev klasörü"
+    server = run.EmbeddedPostgres(home)
+    try:
+        url = server.start()
+        assert run.database_error(url) is None
+        asyncio.run(query(url, "CREATE TABLE deneme AS SELECT 'ığüşöç'::text AS deger"))
+        again = run.EmbeddedPostgres(home)
+        assert again.start() == url and not again.started, "a second start joins the running server"
+        assert run.database_error(url.replace(url.split(":")[2].split("@")[0], "yanlis")), "the password is asked for"
+    finally:
+        server.stop()
+    assert run.database_error(url)
+    later = run.EmbeddedPostgres(home)
+    try:
+        assert asyncio.run(query(later.start(), "SELECT deger FROM deneme")) == "ığüşöç"
+    finally:
+        later.stop()
+
+
+def test_a_computer_without_postgresql_and_docker_uses_the_embedded_server(monkeypatch):
+    monkeypatch.setattr(run, "database_error", lambda url: None if "gomulu" in url else "yok")
+    monkeypatch.setattr(run, "docker_available", lambda: False)
+    monkeypatch.setattr(run, "embedded_programs", lambda: run.ROOT)
+    monkeypatch.setattr(run.EmbeddedPostgres, "start", lambda self: "postgresql+asyncpg://gomulu/sentinel")
+    assert run.resolve_database({}) == "postgresql+asyncpg://gomulu/sentinel"
+    monkeypatch.setattr(run, "embedded_programs", lambda: None)
+    with pytest.raises(run.SetupError, match="PostgreSQL bulunamadı"):
+        run.resolve_database({})

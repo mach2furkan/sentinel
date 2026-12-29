@@ -50,6 +50,46 @@ jobs:
       - name: Yük testi (kısa)
         run: python experiments/benchmark_ingest.py --seconds 3 --concurrency 1,4 --history 0,360 --no-figures
 
+  clone:
+    name: Klonla ve çalıştır (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python-version: "3.11" }
+          - { os: windows-latest, python-version: "3.12" }
+          - { os: windows-latest, python-version: "3.14" }
+          - { os: macos-latest, python-version: "3.13" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: README adımları (Linux ve macOS)
+        if: runner.os != 'Windows'
+        run: |
+          python3 -m venv .venv
+          source .venv/bin/activate
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          cp .env.example .env
+          python run.py --check
+          python tools/smoke_run.py
+      - name: README adımları (Windows PowerShell)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -m venv .venv
+          .venv\Scripts\Activate.ps1
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          Copy-Item .env.example .env
+          python run.py --check
+          python tools/smoke_run.py
+
   agent:
     name: Ajan (${{ matrix.os }})
     runs-on: ${{ matrix.os }}

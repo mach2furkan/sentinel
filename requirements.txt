@@ -4,6 +4,9 @@
 # Sunucu (FastAPI, PostgreSQL)
 -r server/requirements.txt
 
+# PostgreSQL programlari: bilgisayarda PostgreSQL veya Docker yoksa run.py bunlari kullanir
+pixeltable-pgserver>=0.7.2,<0.8; platform_machine in "x86_64 AMD64 aarch64 arm64 ARM64"
+
 # Ajan
 -r agent/requirements.txt
 
