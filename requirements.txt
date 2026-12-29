@@ -1,0 +1,14 @@
+# Sentinel: sunucu, ajan, testler ve deneyler icin tum Python bagimliliklari.
+# Kurulum: pip install -r requirements.txt
+
+# Sunucu (FastAPI, PostgreSQL)
+-r server/requirements.txt
+
+# Ajan
+-r agent/requirements.txt
+
+# Testler
+-r server/requirements-dev.txt
+
+# Deney grafikleri (experiments/)
+matplotlib>=3.9

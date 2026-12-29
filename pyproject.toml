@@ -1,0 +1,44 @@
+[project]
+name = "sentinel"
+version = "1.4.1"
+description = "Gerçek zamanlı merkezi sistem izleme, siber güvenlik ve anomali tespit platformu"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["server/tests", "agent/tests", "tests"]
+pythonpath = [".", "server", "agent"]
+filterwarnings = ["ignore::DeprecationWarning:starlette.testclient", "ignore:Using `httpx`"]
+
+[tool.coverage.run]
+source = ["server/app", "agent/sentinel_agent"]
+# SQLAlchemy runs awaited database calls in greenlets; without this the lines after them are not counted.
+concurrency = ["thread", "greenlet"]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = ["server", "agent"]
+explicit_package_bases = true
+files = ["server/app", "agent/sentinel_agent", "run.py"]
+check_untyped_defs = true
+warn_redundant_casts = true
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+extend-exclude = ["web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+# B008: FastAPI declares dependencies as call expressions in argument defaults.
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+# These scripts extend sys.path before importing project modules.
+"experiments/*.py" = ["E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "sentinel_agent", "run", "synthetic", "plots", "load_payloads"]

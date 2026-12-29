@@ -1,0 +1,130 @@
+name: sentinel
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sentinel
+      POSTGRES_USER: sentinel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD tanimli degil}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sentinel -d sentinel"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.10
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.17.10
+    restart: unless-stopped
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+    # Kibana asks for no password, so it is reachable only from the computer it runs on.
+    ports:
+      - "127.0.0.1:5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+  # Creates the Kibana data views once, then exits.
+  kibana-setup:
+    image: curlimages/curl:8.11.1
+    restart: "no"
+    depends_on:
+      - kibana
+    volumes:
+      - ./deploy/kibana/setup.sh:/setup.sh:ro
+    entrypoint: ["sh", "/setup.sh"]
+
+  grafana:
+    image: grafana/grafana:11.4.8
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD tanimli degil}
+      GF_USERS_DEFAULT_LANGUAGE: tr-TR
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  server:
+    build: ./server
+    restart: unless-stopped
+    environment:
+      SENTINEL_DATABASE_URL: postgresql+asyncpg://sentinel:${POSTGRES_PASSWORD}@postgres:5432/sentinel
+      SENTINEL_SECRET_KEY: ${SENTINEL_SECRET_KEY:?SENTINEL_SECRET_KEY tanimli degil}
+      SENTINEL_ADMIN_USERNAME: ${SENTINEL_ADMIN_USERNAME:-admin}
+      SENTINEL_ADMIN_PASSWORD: ${SENTINEL_ADMIN_PASSWORD:?SENTINEL_ADMIN_PASSWORD tanimli degil}
+      SENTINEL_ENROLLMENT_KEY: ${SENTINEL_ENROLLMENT_KEY:?SENTINEL_ENROLLMENT_KEY tanimli degil}
+      SENTINEL_ELASTICSEARCH_URL: http://elasticsearch:9200
+      SENTINEL_KIBANA_URL: ${SENTINEL_KIBANA_URL:-http://localhost:5601}
+      SENTINEL_GRAFANA_URL: ${SENTINEL_GRAFANA_URL:-http://localhost:3000}
+      SENTINEL_RETENTION_DAYS: ${SENTINEL_RETENTION_DAYS:-14}
+      SENTINEL_WEBHOOK_URL: ${SENTINEL_WEBHOOK_URL:-}
+      SENTINEL_WEBHOOK_MIN_SEVERITY: ${SENTINEL_WEBHOOK_MIN_SEVERITY:-high}
+      SENTINEL_WEBHOOK_SECRET: ${SENTINEL_WEBHOOK_SECRET:-}
+      SENTINEL_SYSLOG_HOST: ${SENTINEL_SYSLOG_HOST:-}
+      SENTINEL_SYSLOG_PORT: ${SENTINEL_SYSLOG_PORT:-514}
+      SENTINEL_SYSLOG_PROTOCOL: ${SENTINEL_SYSLOG_PROTOCOL:-udp}
+      SENTINEL_SYSLOG_CA: ${SENTINEL_SYSLOG_CA:-}
+      SENTINEL_SYSLOG_MIN_SEVERITY: ${SENTINEL_SYSLOG_MIN_SEVERITY:-low}
+      SENTINEL_SMTP_HOST: ${SENTINEL_SMTP_HOST:-}
+      SENTINEL_SMTP_PORT: ${SENTINEL_SMTP_PORT:-587}
+      SENTINEL_SMTP_SECURITY: ${SENTINEL_SMTP_SECURITY:-starttls}
+      SENTINEL_SMTP_USERNAME: ${SENTINEL_SMTP_USERNAME:-}
+      SENTINEL_SMTP_PASSWORD: ${SENTINEL_SMTP_PASSWORD:-}
+      SENTINEL_SMTP_FROM: ${SENTINEL_SMTP_FROM:-}
+      SENTINEL_SMTP_TO: ${SENTINEL_SMTP_TO:-}
+      SENTINEL_SMTP_MIN_SEVERITY: ${SENTINEL_SMTP_MIN_SEVERITY:-high}
+      SENTINEL_METRICS_TOKEN: ${SENTINEL_METRICS_TOKEN:-}
+      SENTINEL_BACKUP_DIR: /backups
+    volumes:
+      - backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Ready means that the database answers too, so the panel is not opened to a server that cannot serve it.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/api/ready', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 6
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      server:
+        condition: service_healthy
+
+volumes:
+  backups:
+  postgres-data:
+  elasticsearch-data:
+  grafana-data:

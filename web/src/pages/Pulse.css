@@ -1,0 +1,40 @@
+.pulse-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.pulse-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.pulse-controls .input { width: min(100%, 250px); }
+.pulse-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+  margin-top: 14px;
+  padding: 12px 0 4px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+.pulse-row a { font-weight: 600; overflow-wrap: anywhere; }
+.pulse-row .cell-sub { flex: 1 1 100%; }
+.pulse-selected { color: var(--primary); }
+.pulse-track {
+  width: 100%;
+  background: var(--track);
+  height: 5px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.pulse-track > div { background: var(--series-1); height: 100%; }
+.pulse-row + button { margin-top: 14px; }

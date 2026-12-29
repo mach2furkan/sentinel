@@ -1,0 +1,37 @@
+.host-diagnostics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.host-diagnostics section {
+  padding: 14px;
+  background: var(--surface-muted);
+  border-radius: var(--radius);
+}
+.host-diagnostics h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.host-diagnostics :is(h3, strong) { color: var(--text); }
+.host-diagnostics select {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 3px;
+  width: auto;
+}
+.host-diagnostics small { display: block; margin-top: 6px; font-size: 12px; }
+.hd-track {
+  height: 6px;
+  margin: 8px 0 3px;
+  background: var(--series-2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.hd-track div { height: 100%; background: var(--series-1); }
+.hd-shares { display: flex; justify-content: space-between; gap: 8px; }

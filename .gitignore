@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Gizli bilgiler ve yerel yapilandirma
+.env
+agent/agent.toml
+
+# Calisma zamani dosyalari (gunlukler, ajan durumu)
+.sentinel/
+
+# Node.js
+node_modules/
+
+# Derleme ciktilari. Web panelinin hazir derlemesi (web/dist) bilerek depoda tutulur:
+# boylece yerel kipte Node.js kurulu olmadan calisir.
+dist/
+!web/dist/
+build/
+
+# Isletim sistemi ve duzenleyici dosyalari
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Kapak bilgisi iceren teslim raporu (kisisel bilgi)
+Teslim-*.pdf

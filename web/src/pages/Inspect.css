@@ -1,0 +1,5 @@
+/* Event context and computer report views. */
+.ctx-focus td {
+  background: var(--primary-soft);
+  font-weight: 600;
+}

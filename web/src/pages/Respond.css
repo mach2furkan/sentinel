@@ -1,0 +1,8 @@
+/* Alert handling, maintenance and account management. */
+.bulk-bar { background: var(--primary-soft); }
+.check-cell { width: 34px; }
+.check-cell input { display: block; margin: 0; cursor: pointer; }
+.check-cell input:disabled { cursor: not-allowed; }
+.maintenance-badge { border-color: var(--warning); }
+.user-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.host-agent-status { margin-top: 16px; }

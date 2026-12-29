@@ -1,0 +1,73 @@
+{
+  "generated_at": "2026-12-14T15:14:31+00:00",
+  "environment": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "python": "3.14.7",
+    "postgresql": "16.15 (Homebrew)"
+  },
+  "parameters": {
+    "changes_per_phase": 6,
+    "integrity_interval_seconds": 5,
+    "metrics_interval_seconds": 5,
+    "max_backoff_seconds": 60,
+    "offline_check_seconds": 30
+  },
+  "normal_operation": {
+    "produced": 6,
+    "delivered": 6,
+    "lost": 0,
+    "duplicates": 0,
+    "order_preserved": true,
+    "max_event_time_error_seconds": 0.22,
+    "latency_seconds": {
+      "median": 10.01,
+      "max": 10.15,
+      "values": [
+        10.15,
+        9.9,
+        10.14,
+        9.89,
+        9.88,
+        10.13
+      ]
+    }
+  },
+  "server_outage": {
+    "produced": 6,
+    "delivered": 6,
+    "lost": 0,
+    "duplicates": 0,
+    "order_preserved": true,
+    "max_event_time_error_seconds": 0.25,
+    "outage_seconds": 120.0,
+    "recovery_seconds": 13.8
+  },
+  "killed_during_outage": {
+    "produced": 6,
+    "delivered": 6,
+    "lost": 0,
+    "duplicates": 0,
+    "order_preserved": true,
+    "max_event_time_error_seconds": 0.19,
+    "on_disk_when_killed": 6,
+    "recovery_seconds": 9.3
+  },
+  "agent_stopped": {
+    "offline_after_seconds": 30,
+    "alert_opened_after_seconds": 55.3,
+    "alert_closed_after_restart_seconds": 0.3
+  },
+  "lost_answers": {
+    "produced": 6,
+    "delivered": 6,
+    "lost": 0,
+    "duplicates": 0,
+    "order_preserved": true,
+    "max_event_time_error_seconds": 0.2,
+    "seconds_without_answers": 60.0,
+    "reports_handled_without_answer": 3,
+    "repeated_events_recognized": 8,
+    "recovery_seconds": 15.0
+  },
+  "duration_seconds": 423
+}

@@ -1,0 +1,28 @@
+# Sentinel ajan yapilandirmasi. Bu dosyayi agent.toml adiyla kopyalayin.
+
+server_url = "https://sentinel.kurum.local"
+enrollment_key = ""
+
+# Sunucu kendinden imzali sertifika kullaniyorsa false yapin.
+verify_tls = true
+
+# Toplama araliklari (saniye)
+metrics_interval = 5
+process_interval = 15
+security_interval = 300
+integrity_interval = 60
+usb_interval = 10
+log_interval = 30
+software_interval = 3600
+
+# Isletim sistemi gunluklerinin (Windows Olay Gunlugu, journald, macOS) sunucuya aktarimi.
+# log_limit, tek taramada gonderilecek en fazla kayit sayisidir.
+log_collection = true
+log_limit = 200
+
+# SHA-256 ozetleri izlenecek dosya ve dizinler.
+# Bos birakilirsa isletim sistemine uygun varsayilan liste kullanilir.
+integrity_paths = [
+    'C:\Windows\System32\drivers\etc\hosts',
+    'C:\Windows\System32\drivers\etc\services',
+]
