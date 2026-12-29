@@ -17,8 +17,8 @@ Gerçek zamanlı merkezi sistem izleme, siber güvenlik ve anomali tespit platfo
 
 ## 1. Özet
 
-Sentinel, bir kurumdaki bilgisayarların donanım, süreç, ağ ve güvenlik durumunu tek bir merkezden izleyen bir
-platformdur. İzlenen her bilgisayarda çalışan hafif bir ajan verileri toplar ve HTTPS üzerinden merkezi sunucuya
+Sentinel, bir kurumdaki bilgisayarların donanım, süreç, ağ ve güvenlik durumunu tek bir merkezden izleyen, topladığı günlük
+metinlerini bilgi erişimi ve metin analitiği yöntemleriyle aranabilir kılan bir platformdur. İzlenen her bilgisayarda çalışan hafif bir ajan verileri toplar ve HTTPS üzerinden merkezi sunucuya
 gönderir. Sunucu veriyi PostgreSQL üzerinde saklar, kural tabanlı ve istatistiksel tespit yöntemlerini çalıştırır,
 uyarı üretir ve sonuçları web tabanlı bir yönetim panelinde sunar. Olay kayıtları ve ölçümler ayrıca Elasticsearch'e
 aktarılır; arama için Kibana, uzun dönem panolar için Grafana kullanılır.
@@ -52,6 +52,8 @@ Raporun öne çıkan sonuçları şunlardır:
   mührü her gün kendiliğinden alıp bildirim kanallarına gönderebilir (Bölüm 4.11).
 - Uyarının açılmasından sonrası da işlenir: ele alınmayan uyarı yükseltilir, ciddi uyarı kılavuz adımlarıyla vaka açar,
   kapanış nedenleri ve ölçümler hangi eşiğin uymadığını gösterir (Bölüm 4.12).
+- Olay kayıtları bilgi erişimi yöntemleriyle aranır. Etiketli gerçek günlüklerde BM25 ve iki dilli eş anlamlılar, önceki alt dize
+  aramasının ortalama kesinliğini (MAP) 0,127'den 0,771'e çıkarmıştır; Türkçe sorgu İngilizce kayıtları bulur (Bölüm 4.13 ve 6.8).
 
 ## 2. Problem Tanımı ve Hedefler
 
@@ -707,6 +709,71 @@ Tarayıcının kendi özet işlevi yalnızca HTTPS sayfalarında bulunduğu ve d
 fonksiyonu projede yazılmış, sonuçları Node.js'in kendi SHA-256 işleviyle farklı uzunluk ve bölünmelerde
 karşılaştırılmıştır. Kayıt değiştirilemez ve silinemez; aynı özet işlem kaydı zincirine de girer.
 
+### 4.13 Bilgi erişimi ve metin analitiği
+
+Olay kayıtları yarı yapılandırılmış kısa metinlerdir. Önceki sürümlerde paneldeki arama yalnızca yazılan dizeyi içeren
+kayıtları zaman sırasıyla getiriyordu: sözcüklerin sırası değiştiğinde, eş anlamlısı kullanıldığında veya sorgu Türkçe,
+kayıt İngilizce olduğunda sonuç boş kalıyordu. Sürüm 1.5 bu aramanın yanına üç yöntem ekler. Hepsi üçüncü taraf kütüphane
+kullanılmadan yazılmış saf fonksiyonlardır (`server/app/textsearch.py`, `server/app/logpatterns.py`).
+
+**Metin çözümleme.** Metin küçük harfe çevrilir ve işaretli harfler sadeleştirilir; böylece "BAŞARISIZ", "başarısız" ve
+"basarisiz" aynı terimdir ve Türkçedeki İ/ı ayrımı eşleşmeyi bozmaz. Adres, yol ve servis adları bütün olarak, ayrıca
+parçalarıyla dizine girer: `sshd.service` hem kendisi hem `sshd` ile bulunur, IP adresi parçalanmaz. İki dilin etkisiz
+sözcükleri atılır, sözcüklerden en çok iki çekim eki çıkarılır. Rakam içeren sözcüklerin eki çıkarılmaz; bunlar addır.
+
+**Ters dizin.** Her terim için geçtiği belgelerin ve sıklıkların listesi tutulur. Bir sorgu yalnızca kendi terimlerinin
+listelerini okur; maliyeti derlemin değil, eşleşen kayıtların büyüklüğüyle artar. Metni aynı olan kayıtlar tek belgedir:
+bin kez yinelenen bir ileti sonuç listesini doldurmaz ve terim ağırlıklarını bozmaz. Dizin, süzgece uyan en yeni 20.000
+kayıttan bellekte kurulur ve yeni kayıt gelince yenilenir.
+
+**Sıralama: BM25.** $N$ belge, $n_t$ terimi içeren belge sayısı, $f_{t,d}$ terimin belgedeki sıklığı, $|d|$ belgenin
+uzunluğu ve $\bar{d}$ ortalama uzunluk olmak üzere [21, 22]:
+
+$$
+\mathrm{idf}(t) = \ln\left(1 + \frac{N - n_t + 0.5}{n_t + 0.5}\right)
+$$
+
+$$
+\mathrm{BM25}(q, d) = \sum_{t \in q} \mathrm{idf}(t)\,\frac{f_{t,d}\,(k_1 + 1)}{f_{t,d} + k_1\left(1 - b + b\,|d| / \bar{d}\right)}
+$$
+
+Az belgede geçen terim çok bilgi taşır. $k_1$ sıklığın etkisini doyurur: bir sözcüğün onuncu kez geçmesi ikinci kez
+geçmesi kadar şey söylemez. $b$ uzun belgenin yalnızca uzun olduğu için öne çıkmasını önler. Yaygın değerler olan
+$k_1 = 1.2$ ve $b = 0.75$ kullanılır.
+
+**Eş anlamlılarla genişletme.** İşletim sistemi iletileri çoğunlukla İngilizce, ajanın kendi iletileri Türkçedir. Güvenlik
+günlüklerinde aynı anlama gelen sözcükler iki dilde 46 grupta toplanmıştır ("parola, şifre, password, passwd"). Sorgudaki
+terim $t$ için, $S(t)$ eş anlamlıları olmak üzere katkı
+
+$$
+s(t, d) = \max\left(\mathrm{bm25}(t, d),\; w \max_{u \in S(t)} \mathrm{bm25}(u, d)\right), \qquad w = 0.5
+$$
+
+olarak alınır. Toplam yerine en büyük değerin seçilmesi, çok üyeli bir grubun sorgunun diğer sözcüklerini bastırmasını önler.
+Panel her sonucun altında hangi sorgu sözcüklerinin eşleştiğini gösterir.
+
+**Benzer kayıtlar: TF-IDF ve kosinüs.** Bir kayda benzeyenler vektör uzayı modeliyle bulunur [23]:
+
+$$
+w_{t,d} = (1 + \ln f_{t,d})\,\ln\frac{1 + N}{1 + n_t}, \qquad
+\cos(d, e) = \frac{\sum_t w_{t,d}\,w_{t,e}}{\lVert w_d \rVert\,\lVert w_e \rVert}
+$$
+
+Kosinüs uzunluktan bağımsızdır ve 0 ile 1 arasındadır; bu nedenle panelde yüzde olarak gösterilebilir. BM25 puanı ise yalnızca
+aynı sorgunun sonuçlarını karşılaştırmaya yarar ve yüzde olarak verilmez.
+
+**Kalıp çıkarma.** Aynı yazdırma deyiminden çıkan iletiler yalnızca değişken yerlerinde ayrılır. Drain yönteminden [24]
+yararlanılır: IP adresi, yol, GUID gibi biçimi bilinen parçalar ve rakam içeren sözcükler `<*>` ile maskelenir, iletiler sözcük
+sayısına ve ilk sözcüğüne göre bölünür, ileti kendi bölümünde sabit sözcüklerinin en az yarısı eşleşen en benzer kalıba katılır,
+yoksa yeni kalıp açar. Tek geçiş yeterlidir. Kalıbın nadirliği bilgi kuramındaki öz bilgiyle ölçülür:
+
+$$
+I(p) = -\log_2 \frac{n_p}{N}
+$$
+
+Binlerce olağan satırın arasında bir kez görülen "denetim günlüğü temizlendi" iletisi bu sıralamada en üste çıkar. Bu, elle yazılmış
+bir kural gerektirmeyen, gözetimsiz bir anomali işaretidir; tek başına uyarı üretmez, incelemeyi yönlendirir.
+
 ## 5. Gerçekleştirme
 
 ### 5.1 Kod düzeni
@@ -801,17 +868,18 @@ deploy/                 Grafana ve Kibana hazır yapılandırmaları
 | Ajan | `agent/tests/test_collectors.py` | Dosya bütünlüğü (gerçek dosyalarla), harici depolama, durum dosyaları; ölçüm, süreç, bağlantı ve güvenlik toplayıcılarının testin çalıştığı bilgisayardaki çıktısı |
 | Panel sunumu | `server/tests/test_web.py` | Tek sayfa uygulaması yönlendirmesi, dizin dışına erişimin engellenmesi |
 | Panel metinleri | `tests/test_labels.py` | İşlem kaydına yazılan her işlemin panelde Türkçe adının bulunması |
+| Metin araması | `server/tests/test_search.py` | Türkçe harfler ve kökler, BM25'in formülle karşılaştırılması, eş anlam ağırlığı, kosinüsün sınırları, kalıplar; API'de iki dilli arama, benzer kayıtlar, nadirlik sırası |
 | Çalıştırma betiği | `tests/test_run.py` | Ortam dosyasının oluşturulması ve okunması, veritabanı denetimi, gömülü PostgreSQL'in kurulumsuz çalışması ve verisini koruması |
 | Web paneli | `web/tests/*.test.ts` | Tarih, sayı, boyut ve süre biçimleri; risk düzeyi sınırları; istek sarmalayıcısının oturum anahtarı, hata iletisi ve oturum sonu davranışı; SHA-256 özetinin parçalı hesabı |
 
-API testleri gerçek bir PostgreSQL veritabanı üzerinde çalışır; kurulu bir sunucu yoksa gömülü olanı başlatılır. Toplam 632
+API testleri gerçek bir PostgreSQL veritabanı üzerinde çalışır; kurulu bir sunucu yoksa gömülü olanı başlatılır. Toplam 641
 test vardır ve tamamı geçmektedir; testler sunucu ve ajan kodundaki deyimlerin yaklaşık %95'ini çalıştırır
 (sunucuda %95'in üzerinde; ajanda kalan bölüm, testin çalıştığı işletim sistemine ait olmayan dallardır). Ajan
 testlerinde yalnızca sunucu bir kayıt nesnesiyle değiştirilir; toplayıcılar gerçektir ve testin çalıştığı
 bilgisayarı okur. Kod, `ruff` ile biçim ve olası hata denetiminden, `mypy` ile tip denetiminden geçirilir. Depoya
 gönderilen her değişiklikte GitHub Actions üzerinde Python 3.11, 3.12 ve 3.13 ile bu denetimler, testler (kapsam
 %80'in altına düşerse başarısız sayılır), kısa bir tespit deneyi ve kısa bir yük testi çalıştırılır; web panelinin
-testleri (65 test, ek bağımlılık olmadan Node.js'in kendi test çalıştırıcısıyla) yürütülür ve panel derlenir. Ajanın testleri ve tanılama kipi
+testleri (68 test, ek bağımlılık olmadan Node.js'in kendi test çalıştırıcısıyla) yürütülür ve panel derlenir. Ajanın testleri ve tanılama kipi
 (`python -m sentinel_agent --once`) Linux, Windows ve macOS çalıştırıcılarında ayrı ayrı yürütülür; böylece
 toplayıcılar her gönderimde üç işletim sisteminde gerçekten çalıştırılır (`.github/workflows/ci.yml`).
 
@@ -928,6 +996,7 @@ Tohum değerleri sabittir ve sonuçlar tek komutla yeniden üretilebilir:
 
 ```bash
 python experiments/evaluate_detection.py
+python experiments/evaluate_retrieval.py
 python experiments/benchmark_ingest.py
 ```
 
@@ -1315,8 +1384,75 @@ aralığı, 5 sn) kaybolur; bu durum ölçülmemiştir. Olay kimlikleri saklama 
 tutulur; bundan eski bir olayın yeniden gönderilmesi tanınmaz. Ölçümlerin tamamı
 `experiments/results/resilience.json` dosyasındadır.
 
+### 6.8 Bilgi erişimi ve metin analitiği
+
+**Veri.** Bu deneyde sentetik veri kullanılmamıştır. LogHub derlemesinin [25] OpenSSH, Linux ve Windows örnekleri alınmıştır:
+her biri 2000 gerçek satırdır ve her satırın hangi yazdırma deyiminden geldiği derlemeyi hazırlayanlarca etiketlenmiştir. Veri,
+lisans metniyle birlikte `experiments/data/loghub` dizinindedir. Yinelenen metinler ayıklandığında 1982 farklı kayıt kalır.
+
+**Sorgular.** Bir sistem yöneticisinin sorabileceği 20 bilgi ihtiyacı yazılmış, her biri hem İngilizce hem Türkçe sorguya
+dönüştürülmüştür (40 sorgu). İlgililik deyim düzeyinde iki dereceyle belirlenmiştir: 2 ihtiyacı karşılar, 1 onunla ilişkilidir.
+Sorgular, dereceler ve eş anlamlı grupları ilk çalıştırmadan önce yazılmış, sonuçlar görüldükten sonra değiştirilmemiştir.
+BM25 sabitleri de bu veriye göre ayarlanmamıştır.
+
+**Ölçütler.** Ortalama kesinlik (MAP) sıralamanın tamamını, nDCG@10 [26] derecelerle ilk on sonucu, P@10 ilk ondaki ilgili payını
+ölçer. Ondan az ilgili kaydı olan sorgularda P@10 en iyi durumda bile 1'e ulaşamaz; mutlak değeri bu yüzden düşüktür. Yöntemler arası MAP farkı,
+eşleştirilmiş rastgeleleştirme sınamasıyla (20.000 yineleme) değerlendirilmiştir [27].
+
+| Yöntem | MAP | nDCG@10 | P@10 | MAP, İngilizce | MAP, Türkçe |
+| --- | --- | --- | --- | --- | --- |
+| Alt dize (önceki arama) | 0,127 | 0,141 | 0,060 | 0,254 | 0,000 |
+| Tüm sözcükler geçmeli | 0,231 | 0,274 | 0,105 | 0,462 | 0,000 |
+| TF-IDF, kosinüs | 0,433 | 0,477 | 0,233 | 0,764 | 0,102 |
+| BM25 | 0,471 | 0,503 | 0,245 | 0,802 | 0,141 |
+| BM25 + kök bulma | 0,471 | 0,505 | 0,235 | 0,802 | 0,141 |
+| **BM25 + kök bulma + eş anlam (kullanılan)** | **0,771** | **0,771** | **0,400** | **0,852** | **0,690** |
+
+![Arama yöntemlerinin karşılaştırması](figures/arama-yontemleri.png)
+
+Kullanılan yöntem diğerlerinin her birinden anlamlı biçimde iyidir ($p < 0.001$).
+
+1. En büyük kazanç sıralamanın kendisinden gelir: İngilizce sorgularda MAP 0,254'ten 0,802'ye çıkar. Önceki arama,
+   sözcükler kayıtta bitişik ve aynı sırada değilse hiçbir şey bulmaz.
+2. Türkçe sorgular yalnızca eş anlamlılarla kullanılabilir olur (0,141'den 0,690'a). İngilizce sorgularda katkı küçüktür.
+3. **Kök bulmanın bu veride ölçülebilir katkısı yoktur.** Derlem İngilizce ve kısa iletilerden oluşur. Türkçe
+   çekimleri ("oturumların", "oturum") birleştirdiği birim testleriyle gösterilmiş, erişim başarımına etkisi ölçülmemiştir.
+4. En zayıf sorgular "geçersiz paket hatası" (0,04) ile "çok fazla kimlik doğrulama hatası"dır (0,17). Nedeni geniş
+   eş anlamlı gruplarıdır: "geçersiz" ile aynı grupta bulunan "unknown", "user unknown" iletilerini; "hata" ile aynı gruptaki "error",
+   `error:` ile başlayan kısa iletileri öne taşır. Bu sözcükler derlemde "invalid package"tan seyrek olduğu için ağırlıkları da büyüktür.
+5. $k_1$ (0,6 ile 2,0) ve $b$ (0 ile 1) değiştirildiğinde MAP 0,724 ile 0,772 arasında kalır; seçilen değerler belirleyici değildir.
+
+**Benzer kayıtlar.** Eşi bulunan 1824 kaydın her biri için en benzer on kayıt istenmiştir. Bunların %91,8'i aynı deyimden gelir;
+rastgele seçimde bu oran %17,5 olurdu.
+
+**Kalıp çıkarma.** Gruplama doğruluğu, bir iletiyi ancak grubunun tamamı doğruysa sayar; ikili F1 aynı grupta olması
+gereken ileti çiftlerini değerlendirir ve tek bir yabancı üyeyi bağışlar.
+
+| Günlük | Gerçek deyim | Bulunan kalıp | Gruplama doğruluğu | İkili F1 | İkili F1, yalnızca aynı metin |
+| --- | --- | --- | --- | --- | --- |
+| OpenSSH | 27 | 23 | 0,718 | 0,998 | 0,529 |
+| Linux | 118 | 111 | 0,742 | 0,993 | 0,095 |
+| Windows | 50 | 45 | 0,571 | 0,995 | 0,345 |
+
+![Kalıp çıkarmanın benzerlik eşiğine duyarlılığı](figures/gunluk-kaliplari.png)
+
+İki ölçüt arasındaki fark hatanın türünü gösterir: büyük gruplara birkaç yakın ileti karışmaktadır. Windows'ta 608 satırlık grup, tek bir
+farklı satır yüzünden tümüyle yanlış sayılır. 0,6 ile 0,7 arasındaki eşik bu üç örnekte daha iyi sonuç verir; eşik, sonuçlara bakılarak
+seçilmiş olmaması için önceden belirlenen 0,5'te bırakılmıştır.
+
+**Süre.** 20.000 kayıtlık dizin 0,54 saniyede kurulur, sorgu ortancası 2,3 ms, en uzunu 12 ms'dir (tek çekirdek). Dizin ayrı iş
+parçacığında kurulur.
+
+**Kapsam.** İlgililik dereceleri tek kişi tarafından verilmiştir ve aynı kişi eş anlamlı gruplarını da yazmıştır; sorgularda
+kullanılan sözcüklerin gruplarda bulunma olasılığı bu nedenle bağımsız kullanıcılarınkinden yüksektir. Türkçe sorgulardaki
+0,690 değeri iyimser bir kestirim sayılmalıdır. Sonuçların tamamı `experiments/results/retrieval.json` dosyasındadır ve
+`python experiments/evaluate_retrieval.py` ile birkaç saniyede yeniden üretilir.
+
 ## 7. Sınırlılıklar
 
+- **Metin araması.** Eş anlamlı grupları elle yazılmıştır; grupta bulunmayan bir sözcüğün çevirisi bulunmaz. Yöntem sözcüklere
+  dayanır, cümlenin anlamını modellemez: olumsuzluk ve sözcük sırası dikkate alınmaz. Dizin en yeni 20.000 kaydı kapsar.
+  Sorguların ilgililik dereceleri tek kişinindir (Bölüm 6.8).
 - **Verinin kapsamı.** Parametre taramaları (Bölüm 6.2 ile 6.4) üretilmiş veriye dayanır. Mutlak yanlış alarm
   sayıları, zararsız olayların sıklığına ilişkin varsayımları yansıtır; yöntemler arasındaki göreli farklar daha
   güvenilirdir. Gerçek veri doğrulaması (Bölüm 6.6) tek bilgisayarda ve kısa sürelidir; birden çok bilgisayarın
@@ -1382,15 +1518,17 @@ seçeneği ölçüme dayanarak varsayılan yapılmamıştır. Bu kararların hi�
 
 Öncelik sırasıyla gelecek çalışmalar:
 
-1. Tüm yığının Windows istemcilerle gerçek bir ağda uzun süreli denenmesi ve eşiklerin gerçek veriyle ayarlanması.
-2. Bilgisayarlar arası ilişkilendirmenin envantere girmeyen programlara taşınması: aynı dosya özetinin kısa sürede birden çok
+1. Metin aramasının birden çok kişinin verdiği ilgililik dereceleriyle ve Türkçe günlüklerle ölçülmesi, sözcük vektörleriyle
+   karşılaştırılması.
+2. Tüm yığının Windows istemcilerle gerçek bir ağda uzun süreli denenmesi ve eşiklerin gerçek veriyle ayarlanması.
+3. Bilgisayarlar arası ilişkilendirmenin envantere girmeyen programlara taşınması: aynı dosya özetinin kısa sürede birden çok
    bilgisayarda görülmesine göre birleştirme.
-3. Olağan gün verisinin tespite katılması: taban döneminin günün saatine göre ayrılması ve ağır kuyruklu ölçüler için logaritmik dönüşümden sonra
+4. Olağan gün verisinin tespite katılması: taban döneminin günün saatine göre ayrılması ve ağır kuyruklu ölçüler için logaritmik dönüşümden sonra
    sağlam istatistiklerin denenmesi.
-4. Birden çok işçi süreç için WebSocket yayınının ve ayar önbelleğinin PostgreSQL bildirimleri üzerinden
+5. Birden çok işçi süreç için WebSocket yayınının ve ayar önbelleğinin PostgreSQL bildirimleri üzerinden
    paylaşılması.
-5. Günlük mührün bildirim kanallarının yanında bir zaman damgası hizmetine (RFC 3161) gönderilmesi.
-6. Sağlam taban seçeneği için ortancanın kayan pencerede artımlı izlenmesi (sıralı yapı veya iki yığın).
+6. Günlük mührün bildirim kanallarının yanında bir zaman damgası hizmetine (RFC 3161) gönderilmesi.
+7. Sağlam taban seçeneği için ortancanın kayan pencerede artımlı izlenmesi (sıralı yapı veya iki yığın).
 
 ## 9. Kaynakça
 
@@ -1414,6 +1552,13 @@ seçeneği ölçüme dayanarak varsayılan yapılmamıştır. Bu kararların hi�
 18. 6698 sayılı Kişisel Verilerin Korunması Kanunu.
 19. R. Gerhards. The Syslog Protocol. RFC 5424, IETF, 2009.
 20. H. Krawczyk, M. Bellare, R. Canetti. HMAC: Keyed-Hashing for Message Authentication. RFC 2104, IETF, 1997.
+21. S. Robertson, H. Zaragoza. "The Probabilistic Relevance Framework: BM25 and Beyond." Foundations and Trends in Information Retrieval, 3(4), 2009.
+22. C. D. Manning, P. Raghavan, H. Schütze. Introduction to Information Retrieval. Cambridge University Press, 2008.
+23. G. Salton, C. Buckley. "Term-Weighting Approaches in Automatic Text Retrieval." Information Processing & Management, 24(5), 1988.
+24. P. He, J. Zhu, Z. Zheng, M. R. Lyu. "Drain: An Online Log Parsing Approach with Fixed Depth Tree." IEEE ICWS, 2017.
+25. J. Zhu, S. He, P. He, J. Liu, M. R. Lyu. "Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics." ISSRE, 2023. https://github.com/logpai/loghub
+26. K. Järvelin, J. Kekäläinen. "Cumulated Gain-Based Evaluation of IR Techniques." ACM Transactions on Information Systems, 20(4), 2002.
+27. M. D. Smucker, J. Allan, B. Carterette. "A Comparison of Statistical Significance Tests for Information Retrieval Evaluation." ACM CIKM, 2007.
 
 ## 10. Lisans
 

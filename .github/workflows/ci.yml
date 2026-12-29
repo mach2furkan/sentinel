@@ -47,6 +47,8 @@ jobs:
         run: python -m pytest --cov --cov-report=term-missing:skip-covered --cov-fail-under=80
       - name: Tespit deneyi (kısa)
         run: python experiments/evaluate_detection.py --hosts 6 --hours 1.5 --login-days 30 --no-figures
+      - name: Arama deneyi
+        run: python experiments/evaluate_retrieval.py --no-figures
       - name: Yük testi (kısa)
         run: python experiments/benchmark_ingest.py --seconds 3 --concurrency 1,4 --history 0,360 --no-figures
 

@@ -33,6 +33,7 @@ gantt
     1.4 ve tanıtım filmi                       :done, 2026-12-29, 1d
     section Teslim
     1.4.1 güvenlik denetimi                    :crit, 2026-12-29, 1d
+    1.5 akıllı arama ve metin analitiği        :done, 2026-12-29, 1d
     Bu deponun açılması                        :milestone, 2026-12-29, 0d
 ```
 

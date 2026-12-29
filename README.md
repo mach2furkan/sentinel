@@ -7,14 +7,14 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/S%C3%BCr%C3%BCm-1.4.2-8b5cf6?style=for-the-badge" alt="Sürüm 1.4.2">
+  <img src="https://img.shields.io/badge/S%C3%BCr%C3%BCm-1.5.0-8b5cf6?style=for-the-badge" alt="Sürüm 1.5.0">
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/FastAPI-async-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI">
   <img src="https://img.shields.io/badge/PostgreSQL-14%2B-336791?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL">
   <img src="https://img.shields.io/badge/React-TypeScript-0ea5e9?style=for-the-badge&logo=react&logoColor=white" alt="React">
   <br>
   <img src="https://img.shields.io/badge/Ajan-Windows%20%7C%20Linux%20%7C%20macOS-6366f1?style=for-the-badge&logo=windowsterminal&logoColor=white" alt="Ajan">
-  <img src="https://img.shields.io/badge/Testler-632%20ge%C3%A7iyor-22c55e?style=for-the-badge&logo=pytest&logoColor=white" alt="Testler">
+  <img src="https://img.shields.io/badge/Testler-641%20ge%C3%A7iyor-22c55e?style=for-the-badge&logo=pytest&logoColor=white" alt="Testler">
   <img src="https://img.shields.io/badge/Elastic-Kibana%20%2B%20Grafana-f59e0b?style=for-the-badge&logo=elasticsearch&logoColor=white" alt="Elastic">
   <a href="LICENSE"><img src="https://img.shields.io/badge/Lisans-MIT-64748b?style=for-the-badge" alt="Lisans: MIT"></a>
 </p>
@@ -24,9 +24,9 @@
 </p>
 
 <p align="center">
-  <b>Merkezi sistem izleme, siber güvenlik ve anomali tespit platformu</b><br>
+  <b>Merkezi sistem izleme, akıllı günlük araması ve anomali tespit platformu</b><br>
   Her bilgisayara kurulan hafif bir ajan donanım, süreç, ağ, güvenlik ve günlük verisini toplar; merkezi sunucu bu veriyi
-  değerlendirir ve tehditleri saniyeler içinde tek panelde gösterir.
+  değerlendirir, tehditleri saniyeler içinde tek panelde gösterir ve günlük metinlerini BM25 ile ilgiye göre sıralayarak aratır.
 </p>
 
 <p align="center">
@@ -113,8 +113,8 @@ iki durumda da ilk çalıştırmada rastgele değerler yazılır. `.env` depoya 
 
 ### 3. Veri ve model hazırlığı
 
-Gerekmez. İndirilecek veri kümesi veya eğitilmiş model yoktur. Veritabanı tabloları ilk açılışta kendiliğinden oluşur; panel bu
-bilgisayardaki ajanın gönderdiği gerçek ölçümleri gösterir. Deneyler kendi verisini sabit tohum değerleriyle üretir.
+Gerekmez. İndirilecek veri kümesi veya eğitilmiş model yoktur; arama deneyinin etiketli günlükleri (500 KB) depodadır. Veritabanı tabloları ilk açılışta kendiliğinden oluşur; panel bu
+bilgisayardaki ajanın gönderdiği gerçek ölçümleri gösterir. Diğer deneyler kendi verisini sabit tohum değerleriyle üretir.
 
 ### 4. Çalıştırma
 
@@ -245,6 +245,8 @@ server/                 Merkezi sunucu
   app/
     api/                REST uç noktaları
     detection.py        Tespit kuralları ve risk puanı
+    textsearch.py       Metin çözümleme, ters dizin, BM25, TF-IDF ve kosinüs
+    logpatterns.py      Günlük kalıplarının çıkarılması ve nadirlik
     series.py           Ölçüm geçmişinin kayan penceresi ve artımlı istatistik
     history.py          Pencerelerin bellekte tutulması ve veritabanıyla eşitlenmesi
     sanitize.py         Ajan verisinin sunucuya girerken onarılması
@@ -290,6 +292,8 @@ experiments/            Deney betikleri ve sonuçları
   validate_resilience.py Kesinti dayanıklılığının gerçek sunucu ve gerçek ajanla ölçülmesi
   synthetic.py          Etiketli sentetik veri üreteçleri
   evaluate_detection.py Tespit yöntemlerinin değerlendirilmesi
+  evaluate_retrieval.py Arama, benzerlik ve kalıp çıkarmanın değerlendirilmesi
+  data/loghub/          Etiketli gerçek günlükler (LogHub)
   benchmark_ingest.py   Veri kabul yük testi
   load_payloads.py      Yük testinin istek gövdeleri
   results/              Ölçüm sonuçları (JSON)
@@ -340,11 +344,28 @@ docker-compose.yml      Tüm bileşenleri ayağa kaldıran tanım
 
 | Ölçüt | Ağırlık | Nerede incelenir |
 | --- | --- | --- |
-| Teorik doğruluk ve algoritma mimarisi | %30 | [Rapor, Bölüm 4](docs/RAPOR.md#4-tespit-yöntemleri-ve-kuramsal-temel): yöntemlerin kuramsal temeli; [`detection.py`](server/app/detection.py), [`series.py`](server/app/series.py); [Mimari](#mimari) |
-| Kod kalitesi ve modülerlik | %25 | [Proje Yapısı](#yapi); 632 Python ve 65 panel testi ([Testler](#testler)); `ruff` ve `mypy` denetimi |
+| Teorik doğruluk ve algoritma mimarisi | %30 | [Rapor, Bölüm 4.13](docs/RAPOR.md#413-bilgi-erişimi-ve-metin-analitiği): BM25, TF-IDF, kalıp çıkarma ([`textsearch.py`](server/app/textsearch.py), [`logpatterns.py`](server/app/logpatterns.py)); [Rapor, Bölüm 4](docs/RAPOR.md#4-tespit-yöntemleri-ve-kuramsal-temel): yöntemlerin kuramsal temeli; [`detection.py`](server/app/detection.py), [`series.py`](server/app/series.py); [Mimari](#mimari) |
+| Kod kalitesi ve modülerlik | %25 | [Proje Yapısı](#yapi); 641 Python ve 68 panel testi ([Testler](#testler)); `ruff` ve `mypy` denetimi |
 | Deneysel başarım ve analiz | %25 | [Rapor, Bölüm 6](docs/RAPOR.md#6-deneysel-çalışma), [Deneyler](#deneyler); sonuçlar [`experiments/results`](experiments/results) içinde ve yeniden üretilebilir |
 | Teknik proje raporu | %12 | [PDF](docs/RAPOR.pdf), [kaynağı](docs/RAPOR.md) |
 | Demo ve sunum, arayüz | %8 | [Tanıtım filmi](#film), [sunum](docs/SUNUM.pptx), [Ekran Görüntüleri](#ekran); canlı deneme için [Kurulum](#kurulum) |
+
+**Bilgi erişimi ve metin analitiği**
+
+Panelde **Akıllı Arama** sayfası. Kuramı [Bölüm 4.13](docs/RAPOR.md#413-bilgi-erişimi-ve-metin-analitiği), deneyi
+[Bölüm 6.8](docs/RAPOR.md#68-bilgi-erişimi-ve-metin-analitiği) içindedir; arama ve kalıp yöntemleri hazır kütüphane kullanılmadan yazılmıştır.
+
+| Konu | Uygulama | Etiketli gerçek günlüklerde sonuç |
+| --- | --- | --- |
+| Ters dizin ve sıralama | BM25, iki dilli eş anlamlılarla | MAP 0,771; önceki alt dize aramasında 0,127 |
+| Diller arası arama | Türkçe sorgu İngilizce kaydı bulur | Türkçe sorgularda MAP 0,690; önceki aramada 0 |
+| Metin benzerliği | TF-IDF ve kosinüs | En benzer 10 kaydın %91,8'i aynı türden; rastgelede %17,5 |
+| Metin gruplama | Kalıp çıkarma ve nadirlik | İkili F1 0,993 ile 0,998 |
+
+<p align="center">
+  <img src="docs/screenshots/akilli-arama.png" width="100%" alt="Akıllı Arama sayfası">
+  <br><sub><b>Akıllı Arama</b> · "hatalı parola denemesi" sorgusu "başarısız oturum açma" kayıtlarını bulur (kurgusal gösterim verisi)</sub>
+</p>
 
 **İstenenler ve karşılıkları**
 
@@ -368,8 +389,9 @@ gereksinimlerle yeniden tasarlanmıştır:
 | Yavaş parola saldırısı yakalanıyor mu? | %100 | Tek pencereli kural: %19 |
 | Tek sunucu süreci ne kadar istek işler? | Saniyede 440 ile 470 | İlk sürüm: 90 |
 | Kesintide olay kaybolur mu? | 24 olayın 24'ü bir kez ve sırasıyla ulaştı | |
+| Arama doğru kaydı öne çıkarıyor mu? | MAP 0,771 | Alt dize araması: 0,127 |
 
-İlk iki satır etiketli sentetik veriyle ölçülmüştür. Yöntem ve diğer sonuçlar [Deneyler](#deneyler), sistemin yapamadıkları
+İlk iki satır etiketli sentetik veriyle, son satır etiketli gerçek günlüklerle ölçülmüştür. Yöntem ve diğer sonuçlar [Deneyler](#deneyler), sistemin yapamadıkları
 [Bilinen Sınırlılıklar](#sinirliliklar) bölümündedir.
 
 <a id="film"></a>
@@ -388,7 +410,7 @@ gereksinimlerle yeniden tasarlanmıştır:
 | Nasıl çalıştırılır | `pip install -r requirements.txt` ve `python run.py` |
 | Nerede çalışır | Sunucu: Windows, Linux, macOS (Python 3.11 ve üzeri). Ajan: Windows, Linux, macOS |
 | Veri | Yalnızca gerçek ajanların gönderdiği veriler; benzetilmiş bilgisayar veya örnek veri yoktur |
-| Doğrulama | 632 Python ve 65 panel testi, tip denetimi; üç işletim sisteminde çalıştırılan ajan; gerçek veriyle tespit doğrulaması |
+| Doğrulama | 641 Python ve 68 panel testi, tip denetimi; üç işletim sisteminde çalıştırılan ajan; gerçek veriyle tespit doğrulaması |
 | Lisans | [MIT](LICENSE); üçüncü taraf bileşenler [ayrı listede](THIRD_PARTY_NOTICES.md) |
 
 <p align="center">
@@ -437,7 +459,7 @@ dikkat edilecekler [Güvenlik Notları](#guvenlik), sistemin sınırları [Bilin
 
 ## 📅 Nasıl hazırlandı
 
-Çizelge özel depodaki 32 commit'in tarihlerinden çıkarılmıştır; son iki satır bu depoya aktarım sırasında yapılan işlerdir.
+Çizelge özel depodaki 32 commit'in tarihlerinden çıkarılmıştır; **Teslim** bölümündeki işler bu depoya aktarım sırasında ve sonrasında yapılmıştır.
 Çubuklar işin **kaydedildiği** günleri gösterir: commit'ler arasındaki günlerde yapılan çalışma geçmişten okunamaz.
 
 ```mermaid
@@ -464,6 +486,7 @@ gantt
     1.4 ve tanıtım filmi                       :done, 2026-12-29, 1d
     section Teslim
     1.4.1 güvenlik denetimi                    :crit, 2026-12-29, 1d
+    1.5 akıllı arama ve metin analitiği        :done, 2026-12-29, 1d
     Bu deponun açılması                        :milestone, 2026-12-29, 0d
 ```
 
@@ -475,7 +498,7 @@ gantt
 | 18-19 Aralık | 28 yeni kural, ATT&CK matrisi, güvenlik duruş puanı, tehdit avı, canlı görünümler, kapasite tahmini | 5 |
 | 27 Aralık | Uyarı atama, vaka yönetimi, bakım modu, oturum kuralları, iz sürme | 1 |
 | 28 Aralık | Sürüm 1.1, 1.2 ve 1.3 | 4 |
-| 29 Aralık | Sürüm 1.4 ve tanıtım filmi; ardından 1.4.1 güvenlik denetimi ve bu depo | 2 |
+| 29 Aralık | Sürüm 1.4 ve tanıtım filmi; ardından 1.4.1 güvenlik denetimi ve bu depo; bu depoda 1.4.2 ve 1.5 | 2 |
 
 Commit'lerin tamamı, saatleri ve satır sayılarıyla [Geliştirme Süreci](docs/GELISTIRME_SURECI.md) belgesindedir.
 
@@ -486,6 +509,9 @@ Commit'lerin tamamı, saatleri ve satır sayılarıyla [Geliştirme Süreci](doc
 <a id="yenilikler"></a>
 
 ## 🆕 1.4 sürümündeki yenilikler
+
+**1.5.0 (akıllı arama):** olay kayıtları BM25 ile ilgiye göre sıralanır, Türkçe sorgu İngilizce kayıtları bulur, benzer kayıtlar ve
+nadir görülen kayıt kalıpları listelenir.
 
 **1.4.2 (kurulum):** ayrıca PostgreSQL veya Docker kurmadan çalışır; veritabanı programları `pip` ile gelir. Kurulum adımları üç
 işletim sisteminde kendiliğinden denenir.
@@ -596,7 +622,7 @@ komutu kullanılır.
 python -m pytest
 ```
 
-Komut depo kök dizininden çalıştırılır; sunucu, ajan ve çalıştırma betiği testlerinin tamamını (632 test)
+Komut depo kök dizininden çalıştırılır; sunucu, ajan ve çalıştırma betiği testlerinin tamamını (641 test)
 kapsar; sunucu ve ajan kodunun yaklaşık %95'ini çalıştırır. API testleri gerçek bir PostgreSQL veritabanı kullanır: adres `SENTINEL_TEST_DATABASE_URL`
 değişkeninden okunur (varsayılan `postgresql+asyncpg://localhost:5432/sentinel_test`), veritabanı yoksa
 oluşturulur ve her çalıştırmada sıfırlanır. Kurulu bir PostgreSQL yoksa testler için ayrı bir gömülü sunucu başlatılır;
@@ -642,6 +668,9 @@ python experiments/validate_real.py
 # Tespit yöntemleri: veritabanı gerekmez, yaklaşık bir buçuk dakika sürer
 python experiments/evaluate_detection.py
 
+# Arama, benzerlik ve kalıp çıkarma: etiketli gerçek günlüklerle, veritabanı gerekmez, birkaç saniye sürer
+python experiments/evaluate_retrieval.py
+
 # Veri kabul yük testi: gerçek sunucu ve PostgreSQL ile, yaklaşık bir buçuk dakika sürer
 python experiments/benchmark_ingest.py
 
@@ -666,6 +695,7 @@ Varsayılan ayarlarda özet sonuçlar:
 | Anomali tespiti, klasik z skoru | Duyarlılık %100, kesinlik %7,3, bilgisayar başına günde 228,8 yanlış alarm |
 | Parola tahmin saldırısı, iki pencereli kural | Hızlı, orta ve yavaş saldırılarda duyarlılık %100; 100 bilgisayar-günde 0,7 yanlış uyarı |
 | Parola tahmin saldırısı, tek pencereli kural | Yavaş saldırıda duyarlılık %19; 100 bilgisayar-günde 14,7 yanlış uyarı |
+| Günlük araması, BM25 ve eş anlam | MAP 0,771; önceki alt dize aramasında 0,127 (40 sorgu, 1982 gerçek kayıt) |
 | Veri kabulü, tek sunucu süreci | 440 ile 470 istek/sn; beş saniyelik aralıkla yaklaşık 2200 bilgisayar. Yanıt süresi geçmiş uzunluğundan bağımsız (ortanca 4 ms) |
 | Kayan pencerenin etkisi, aynı oturumda art arda | Pencere kapalıyken 205 istek/sn, açıkken 440 ile 470 istek/sn; tespit deneyinin sonuçları değişmedi |
 | Kesinti dayanıklılığı, gerçek sunucu ve ajan | 120 saniyelik sunucu kesintisinde ve ajanın kesinti sırasında öldürülmesinde olay kaybı, yinelenme ve sıra bozulması yok; olaylar sunucu döndükten 13,8 saniye sonra ulaştı |
@@ -678,6 +708,7 @@ Varsayılan ayarlarda özet sonuçlar:
 <tr><td align="center" width="50%"><img src="docs/figures/gercek-veri-dogrulama.png" alt="Gerçek veri doğrulaması"><br><sub>Gerçek veri doğrulaması</sub></td><td align="center" width="50%"><img src="docs/figures/anomali-esik-taramasi.png" alt="Anomali eşik taraması"><br><sub>Anomali eşik taraması</sub></td></tr>
 <tr><td align="center" width="50%"><img src="docs/figures/oturum-acma-kurali.png" alt="Oturum açma kuralı"><br><sub>Oturum açma kuralı</sub></td><td align="center" width="50%"><img src="docs/figures/surekli-esik-kurali.png" alt="Sürekli eşik kuralı"><br><sub>Sürekli eşik kuralı</sub></td></tr>
 <tr><td align="center" width="50%"><img src="docs/figures/veri-kabul-yuk-testi.png" alt="Veri kabul yük testi"><br><sub>Veri kabul yük testi</sub></td><td align="center" width="50%"><img src="docs/figures/gecmis-uzunlugu-etkisi.png" alt="Geçmiş uzunluğunun etkisi"><br><sub>Geçmiş uzunluğunun etkisi</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/figures/arama-yontemleri.png" alt="Arama yöntemleri"><br><sub>Arama yöntemleri</sub></td><td align="center" width="50%"><img src="docs/figures/gunluk-kaliplari.png" alt="Günlük kalıpları"><br><sub>Günlük kalıpları</sub></td></tr>
 </table>
 
 </details>
@@ -825,6 +856,8 @@ Gösterim verisi depoda ve kurulan sistemde yer almaz; kurduğunuz panelde yaln�
 | Süreç geçmişi | Geçmişte işlemciyi ve belleği en çok kullanan programlar, zaman grafiği ve en yüksek değerleriyle |
 | Temel durum sapması | Yöneticinin kaydettiği olağan duruma göre yeni ve kapanan portlar, başlangıç öğeleri, yeni programlar |
 | Etkin oturumlar | Ajanın bildirdiği oturumlar; kullanıcıya ve bilgisayara göre, uzaktan açılanlar işaretli; açılan ve kapanan oturumlar olay kaydına yazılır |
+| Akıllı arama | Olay kayıtlarını sorguya uygunluğuna göre sıralar (BM25); Türkçe ve İngilizce eş anlamlılar, eşleşen sözcükler, benzer kayıtlar |
+| Günlük kalıpları | Kayıtları türlerine ayırır; nadir ve son 24 saatte ilk kez görülenleri öne çıkarır |
 | Hızlı arama | Ctrl+K ile sayfa, bilgisayar, IP adresi, etkin uyarı ve kural araması |
 | Uyarı sahipliği | Uyarının bir yöneticiye atanması, bana atananlar ve atanmamış süzgeçleri; incelemeye alınan sahipsiz uyarı alana atanır |
 | Toplu uyarı işlemleri | Seçilen uyarıların tek adımda incelemeye alınması, kapatılması veya üstlenilmesi; atlananlar nedeniyle bildirilir |
@@ -1249,6 +1282,7 @@ bekler; ajan uç noktaları ajanın kendi erişim anahtarını kullanır.
 | `GET /api/alerts`, `POST /api/alerts/{id}/acknowledge`, `POST /api/alerts/{id}/resolve` | Uyarılar, üstlenme ve kapatma |
 | `GET /api/events` | Olay kayıtlarında arama ve süzme; `kind`, `user` ve `address` ile ayrıntı alanları |
 | `GET /api/rules` | Kural kataloğu, geçerli ayarlar ve tetiklenme sayıları |
+| `GET /api/events/search?q=`, `/api/events/{id}/similar`, `/api/events/patterns` | İlgiye göre arama, benzer kayıtlar, kayıt kalıpları |
 | `GET /api/fleet/hunt?q=` | Tüm bilgisayarların güncel verisinde arama |
 | `GET /api/fleet/network`, `/exposure`, `/processes` | Dış bağlantı haritası, dışa açık port envanteri, süreç envanteri |
 | `GET /api/fleet/posture`, `/risk-trend`, `/response` | Filo güvenlik duruş puanı, risk eğilimi, müdahale süreleri |
@@ -1348,7 +1382,7 @@ bekler; ajan uç noktaları ajanın kendi erişim anahtarını kullanır.
 
 | Ne | Nasıl doğrulandı | Sonuç |
 | --- | --- | --- |
-| Otomatik testler | `python -m pytest`, Python 3.11, 3.12 ve 3.13 ile, gerçek PostgreSQL 16 üzerinde; kapsam eşiği %80 | 632 test geçiyor |
+| Otomatik testler | `python -m pytest`, Python 3.11, 3.12 ve 3.13 ile, gerçek PostgreSQL 16 üzerinde; kapsam eşiği %80 | 641 test geçiyor |
 | Statik denetim | `ruff check .` ve `mypy` | Hatasız |
 | Yetkilendirme (1.4.1) | API tanımındaki 203 işlem oturumsuz, tüm yönetim işlemleri izleyici hesabıyla çağrıldı | Oturumsuz yalnızca dört açık uç nokta yanıt verdi; izleyici hiçbir şeyi değiştiremedi |
 | Canlı bağlantı (1.4.1) | Panel Chrome'da açıldı, sunucu günlüğü incelendi | Bağlantı kuruldu; panelin bağlantısı günlüğe belirteç yazmadı |
@@ -1364,7 +1398,7 @@ bekler; ajan uç noktaları ajanın kendi erişim anahtarını kullanır.
 | Yinelenen teslim | Aynı raporun art arda ve eşzamanlı gönderilmesi API testlerinde; yanıtı kaybolan raporlar gerçek ajanla `experiments/validate_resilience.py` içinde | Olaylar ve uyarılar bir kez saklanıyor |
 | Yeni ekranlar (1.4) | Kurgusal bir filoyla gerçek tarayıcıda kullanıldı: kurulum denetimi, süreli anahtar, ajan engelleme, oturum sonlandırma, gruplu uyarılar, nöbet, vaka birleştirme, çıkış | 34 adım başarılı, tarayıcıda hata yok |
 | Bildirim kanalları | Yerel alıcılarla: webhook imzası alıcıda yeniden hesaplandı, syslog satırları UDP, TCP ve TLS ile alındı | İmzalar geçerli; tanınmayan sertifikaya sahip alıcıya satır gönderilmiyor |
-| Web paneli | 65 birim testi, TypeScript denetimi ve derleme | Başarılı |
+| Web paneli | 68 birim testi, TypeScript denetimi ve derleme | Başarılı |
 
 Testler, statik denetim, kısa deneyler ve panel derlemesi `.github/workflows/ci.yml` dosyasında GitHub Actions için tanımlıdır.
 Her gönderimde kendiliğinden çalışır, **Actions** sekmesinden elle de başlatılabilir; sonuçlar orada herkese açıktır.
@@ -1377,6 +1411,7 @@ Her gönderimde kendiliğinden çalışır, **Actions** sekmesinden elle de baş
 
 ## ⚠️ Bilinen Sınırlılıklar
 
+- Akıllı aramanın eş anlamlı sözlüğü elle yazılmıştır ve en yeni 20.000 kaydı kapsar; deneydeki ilgililik dereceleri tek kişinindir.
 - Gerçek veri doğrulaması tek bilgisayarda ve kısa sürelidir. Parametre taramaları etiketli sentetik veriye
   dayanır; birden çok bilgisayarın bulunduğu bir kurum ağında uzun süreli ölçüm yapılmamıştır.
 - Windows toplayıcıları gerçek bir Windows çalıştırıcısında denenmiştir (hesap ve yazılım toplayıcıları dışında); Windows kurulum betiği

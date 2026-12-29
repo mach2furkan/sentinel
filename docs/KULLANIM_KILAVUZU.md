@@ -116,9 +116,21 @@ Birden çok uyarı aynı olaya aitse veya iş paylaşılacaksa **Vakalar** sayfa
 | Bu kullanıcı veya IP adresi nerelerde görüldü? | İz Sürme |
 | Bu USB aygıtı hangi bilgisayarlara takıldı? | Aygıt ve Dosya |
 | Bu program kimde kurulu, hangi sürümde? | Yazılım Envanteri |
+| Ne aradığımı biliyorum ama kayıtta nasıl yazdığını bilmiyorum | Akıllı Arama |
+| Daha önce görülmemiş, nadir bir kayıt türü var mı? | Akıllı Arama, Kalıplar sekmesi |
 | Olaydan hemen önce ve sonra ne oldu? | Olay Kayıtları, bir olaya tıklayıp bağlamını açın |
 
 **Ctrl+K** (macOS'ta ⌘K) her sayfadan bilgisayar, uyarı ve kural arar.
+
+**Akıllı Arama** kayıtları sorguya uygunluğuna göre sıralar. Sözcüklerin sırası önemli değildir ve Türkçe sorgu İngilizce kayıtları da
+bulur. Bir kaydı açtığınızda ona benzeyenler listelenir.
+
+![Akıllı Arama](screenshots/akilli-arama.png)
+
+**Kalıplar** sekmesi binlerce kaydı türlerine indirger. "Önce nadir" sıralamasında en az görülen türler üsttedir; "Yeni" işareti
+türün son 24 saatte ilk kez görüldüğünü belirtir. Bir satıra tıklamak o türdeki kayıtları arar.
+
+![Kayıt kalıpları](screenshots/gunluk-kaliplari.png)
 
 ## 8. Ekip, nöbet ve bildirimler
 

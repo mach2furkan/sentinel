@@ -108,6 +108,7 @@ export const SHORTCUTS: { key: string; to: string; title: string }[] = [
   { key: "u", to: "/alerts", title: "Uyarılar" },
   { key: "b", to: "/hosts", title: "Bilgisayarlar" },
   { key: "o", to: "/events", title: "Olay Kayıtları" },
+  { key: "l", to: "/events/search", title: "Akıllı Arama" },
   { key: "c", to: "/live", title: "Canlı Akış" },
   { key: "d", to: "/wall", title: "Canlı Duvar" },
   { key: "v", to: "/cases", title: "Vakalar" },

@@ -15,6 +15,7 @@ const PAGES: [string, string][] = [
   ["/changes", "Değişiklik İzleme"],
   ["/alerts", "Uyarılar"],
   ["/events", "Olay Kayıtları"],
+  ["/events/search", "Akıllı Arama"],
   ["/hunt", "Tehdit Avı"],
   ["/cases", "Vakalar"],
   ["/trace", "İz Sürme"],

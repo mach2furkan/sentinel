@@ -30,6 +30,7 @@ from .api import (
     reports,
     respond,
     rules,
+    search,
     stewardship,
     teamwork,
     trust,
@@ -203,7 +204,7 @@ if origins:
 app.add_middleware(RequestGuard, max_body_bytes=get_settings().max_body_bytes)
 
 for module in (auth, agent, hosts, alerts, events, overview, admin, reports, rules, fleet, pulse, ops, respond, workbench,
-               automation, governance, access, assurance, estate, stewardship, teamwork, trust):
+               automation, governance, access, assurance, estate, stewardship, teamwork, trust, search):
     app.include_router(module.router)
 
 

@@ -9,6 +9,7 @@ export const HOW_TO: Topic[] = [
   { title: "Bakım sırasında uyarı gelmesi nasıl önlenir?", text: "Bir kerelik işlerde bilgisayar sayfasındaki Bakıma al düğmesini, her hafta yinelenen işlerde Otomasyon sayfasındaki bakım planlarını kullanın. Veri toplanmaya devam eder, yalnızca uyarı üretilmez.", to: "/automation?tab=plans", link: "Bakım planları" },
   { title: "Bir bilgisayar çalındı, ne yapmalıyım?", text: "Bilgisayar sayfasındaki Ajan düğmesiyle ajanı engelleyin; sunucu o bilgisayardan veri kabul etmez, geçmiş kayıtlar korunur. Ardından vaka açın ve o bilgisayarda oturum açan hesapların parolalarını değiştirin.", to: "/hosts", link: "Bilgisayarlar" },
   { title: "Şüpheli bir adres veya dosya tüm bilgisayarlarda nasıl aranır?", text: "Tehdit Avı olay, süreç ve bağlantı kayıtlarında arar. Değeri sürekli izlemek için Otomasyon sayfasındaki gösterge listesine ekleyin; görüldüğü anda uyarı üretir.", to: "/hunt", link: "Tehdit Avı" },
+  { title: "Olay kayıtlarında ne aradığımı tam bilmiyorsam?", text: "Akıllı Arama sayfasına aradığınızı kendi sözcüklerinizle yazın, örneğin \"hatalı parola denemesi\". Kayıtlar sorguya uygunluğuna göre sıralanır; Türkçe sorgu İngilizce kayıtları da bulur. Bir kaydı açınca ona benzeyenler listelenir. Kalıplar sekmesi kayıtları türlerine göre gruplar ve nadir görülenleri öne çıkarır.", to: "/events/search", link: "Akıllı Arama" },
   { title: "Gece bildirimleri nasıl kısılır?", text: "Bildirimler sekmesinde sessiz saatleri açın. Kritik uyarılar yine hemen gelir; diğerleri sabah tek özette toplanır. Nöbet çizelgesi açıksa ciddi uyarılar nöbetçiye kendiliğinden atanır.", to: "/settings?tab=notifications", link: "Bildirimler" },
   { title: "Kurulum eksiksiz mi?", text: "Kurulum Denetimi sayfası gizli değerleri, yedeği, bildirim kanalını, şifreli bağlantıyı ve hesap güvenliğini denetler ve eksikler için ne yapılacağını yazar.", to: "/readiness", link: "Kurulum denetimi" },
 ];
@@ -19,6 +20,8 @@ export const SCORES: Topic[] = [
   { title: "Uyumluluk puanı", text: "Güvenlik duvarı, antivirüs, disk şifreleme, güncelleme gibi denetimlerden geçenlerin ağırlıklı payıdır. Ajanın okuyamadığı ayarlar bilinmiyor sayılır ve puanı etkilemez.", to: "/compliance", link: "Uyumluluk" },
   { title: "Hazırlık puanı", text: "Sentinel kurulumunun kendisini ölçer. Gerekli bir eksik, önerilen bir eksiğin üç katı puan düşürür.", to: "/readiness", link: "Kurulum denetimi" },
   { title: "Müdahale hedefi (SLA)", text: "Bir uyarının önem derecesine göre kaç dakika içinde incelemeye alınması ve kapatılması gerektiğidir. Oran, süresi içinde tamamlananların payını gösterir.", to: "/sla", link: "Müdahale hedefleri" },
+  { title: "Arama puanı (BM25)", text: "Bir kaydın sorguya ne kadar uyduğudur. Az kayıtta geçen sözcükler çok, eş anlamlılar yarım sayılır. Puan yalnızca aynı aramadaki kayıtları karşılaştırmaya yarar." , to: "/events/search", link: "Akıllı Arama" },
+  { title: "Nadirlik (bit)", text: "Bir kayıt türünün ne kadar seyrek görüldüğüdür. Her bir bitlik artış, türün iki kat daha seyrek olduğunu gösterir.", to: "/events/search?tab=patterns", link: "Kalıplar" },
   { title: "Z skoru", text: "Bir ölçümün o bilgisayarın kendi ortalamasından kaç standart sapma uzakta olduğudur. Sabit eşik aşılmasa da olağan dışı davranışı yakalar." },
 ];
 

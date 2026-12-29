@@ -1,0 +1,684 @@
+{
+  "search": {
+    "documents": 1982,
+    "queries": 40,
+    "methods": {
+      "substring": {
+        "all": {
+          "map": 0.127,
+          "ndcg10": 0.141,
+          "p10": 0.06,
+          "answered": 6
+        },
+        "en": {
+          "map": 0.254,
+          "ndcg10": 0.281,
+          "p10": 0.12,
+          "answered": 6
+        },
+        "tr": {
+          "map": 0.0,
+          "ndcg10": 0.0,
+          "p10": 0.0,
+          "answered": 0
+        }
+      },
+      "all_words": {
+        "all": {
+          "map": 0.231,
+          "ndcg10": 0.274,
+          "p10": 0.105,
+          "answered": 14
+        },
+        "en": {
+          "map": 0.462,
+          "ndcg10": 0.547,
+          "p10": 0.21,
+          "answered": 14
+        },
+        "tr": {
+          "map": 0.0,
+          "ndcg10": 0.0,
+          "p10": 0.0,
+          "answered": 0
+        }
+      },
+      "tfidf": {
+        "all": {
+          "map": 0.433,
+          "ndcg10": 0.477,
+          "p10": 0.233,
+          "answered": 24
+        },
+        "en": {
+          "map": 0.764,
+          "ndcg10": 0.807,
+          "p10": 0.385,
+          "answered": 20
+        },
+        "tr": {
+          "map": 0.102,
+          "ndcg10": 0.148,
+          "p10": 0.08,
+          "answered": 4
+        }
+      },
+      "bm25_plain": {
+        "all": {
+          "map": 0.471,
+          "ndcg10": 0.503,
+          "p10": 0.245,
+          "answered": 24
+        },
+        "en": {
+          "map": 0.802,
+          "ndcg10": 0.845,
+          "p10": 0.42,
+          "answered": 20
+        },
+        "tr": {
+          "map": 0.141,
+          "ndcg10": 0.161,
+          "p10": 0.07,
+          "answered": 4
+        }
+      },
+      "bm25_stem": {
+        "all": {
+          "map": 0.471,
+          "ndcg10": 0.505,
+          "p10": 0.235,
+          "answered": 24
+        },
+        "en": {
+          "map": 0.802,
+          "ndcg10": 0.849,
+          "p10": 0.4,
+          "answered": 20
+        },
+        "tr": {
+          "map": 0.141,
+          "ndcg10": 0.161,
+          "p10": 0.07,
+          "answered": 4
+        }
+      },
+      "bm25_full": {
+        "all": {
+          "map": 0.771,
+          "ndcg10": 0.771,
+          "p10": 0.4,
+          "answered": 40
+        },
+        "en": {
+          "map": 0.852,
+          "ndcg10": 0.863,
+          "p10": 0.435,
+          "answered": 20
+        },
+        "tr": {
+          "map": 0.69,
+          "ndcg10": 0.678,
+          "p10": 0.365,
+          "answered": 20
+        }
+      }
+    },
+    "per_query": [
+      {
+        "language": "en",
+        "query": "failed password",
+        "relevant": 537,
+        "ap": 0.991,
+        "ndcg10": 1.0,
+        "p10": 1.0,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "hatalı parola denemesi",
+        "relevant": 537,
+        "ap": 0.956,
+        "ndcg10": 0.436,
+        "p10": 0.6,
+        "found": true
+      },
+      {
+        "language": "en",
+        "query": "login attempt with invalid user",
+        "relevant": 249,
+        "ap": 0.906,
+        "ndcg10": 0.319,
+        "p10": 0.5,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "geçersiz kullanıcı ile giriş denemesi",
+        "relevant": 249,
+        "ap": 0.903,
+        "ndcg10": 0.304,
+        "p10": 0.5,
+        "found": true
+      },
+      {
+        "language": "en",
+        "query": "successful login",
+        "relevant": 8,
+        "ap": 0.523,
+        "ndcg10": 0.53,
+        "p10": 0.4,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "başarılı oturum açma",
+        "relevant": 8,
+        "ap": 0.506,
+        "ndcg10": 0.534,
+        "p10": 0.4,
+        "found": true
+      },
+      {
+        "language": "en",
+        "query": "session closed",
+        "relevant": 5,
+        "ap": 1.0,
+        "ndcg10": 1.0,
+        "p10": 0.5,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "oturum kapandı",
+        "relevant": 5,
+        "ap": 0.455,
+        "ndcg10": 0.613,
+        "p10": 0.5,
+        "found": true
+      },
+      {
+        "language": "en",
+        "query": "break-in attempt",
+        "relevant": 4,
+        "ap": 1.0,
+        "ndcg10": 1.0,
+        "p10": 0.4,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "izinsiz giriş saldırısı",
+        "relevant": 4,
+        "ap": 1.0,
+        "ndcg10": 1.0,
+        "p10": 0.4,
+        "found": true
+      },
+      {
+        "language": "en",
+        "query": "too many authentication failures",
+        "relevant": 13,
+        "ap": 0.327,
+        "ndcg10": 0.627,
+        "p10": 0.2,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "çok fazla kimlik doğrulama hatası",
+        "relevant": 13,
+        "ap": 0.166,
+        "ndcg10": 0.346,
+        "p10": 0.3,
+        "found": true
+      },
+      {
+        "language": "en",
+        "query": "connection reset by peer",
+        "relevant": 2,
+        "ap": 1.0,
+        "ndcg10": 1.0,
+        "p10": 0.2,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "bağlantı karşı taraftan kesildi",
+        "relevant": 2,
+        "ap": 0.583,
+        "ndcg10": 0.693,
+        "p10": 0.2,
+        "found": true
+      },
+      {
+        "language": "en",
+        "query": "kerberos authentication failure",
+        "relevant": 3,
+        "ap": 0.667,
+        "ndcg10": 0.917,
+        "p10": 0.3,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "kerberos kimlik doğrulama başarısız",
+        "relevant": 3,
+        "ap": 0.556,
+        "ndcg10": 0.885,
+        "p10": 0.3,
+        "found": true
+      },
+      {
+        "language": "en",
+        "query": "anonymous ftp login",
+        "relevant": 1,
+        "ap": 1.0,
+        "ndcg10": 1.0,
+        "p10": 0.1,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "anonim ftp girişi",
+        "relevant": 1,
+        "ap": 1.0,
+        "ndcg10": 1.0,
+        "p10": 0.1,
+        "found": true
+      },
+      {
+        "language": "en",
+        "query": "service startup succeeded",
+        "relevant": 11,
+        "ap": 1.0,
+        "ndcg10": 1.0,
+        "p10": 1.0,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "servis başarıyla başlatıldı",
+        "relevant": 11,
+        "ap": 0.457,
+        "ndcg10": 0.338,
+        "p10": 0.4,
+        "found": true
+      },
+      {
+        "language": "en",
+        "query": "failed to upload reports",
+        "relevant": 5,
+        "ap": 0.876,
+        "ndcg10": 0.804,
+        "p10": 0.5,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "rapor yükleme başarısız",
+        "relevant": 5,
+        "ap": 1.0,
+        "ndcg10": 0.981,
+        "p10": 0.5,
+        "found": true
+      },
+      {
+        "language": "en",
+        "query": "invalid package",
+        "relevant": 4,
+        "ap": 0.255,
+        "ndcg10": 0.658,
+        "p10": 0.1,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "geçersiz paket hatası",
+        "relevant": 4,
+        "ap": 0.04,
+        "ndcg10": 0.219,
+        "p10": 0.1,
+        "found": true
+      },
+      {
+        "language": "en",
+        "query": "backup failed",
+        "relevant": 1,
+        "ap": 1.0,
+        "ndcg10": 1.0,
+        "p10": 0.1,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "yedek oluşturulamadı",
+        "relevant": 1,
+        "ap": 1.0,
+        "ndcg10": 1.0,
+        "p10": 0.1,
+        "found": true
+      },
+      {
+        "language": "en",
+        "query": "processor information",
+        "relevant": 8,
+        "ap": 0.875,
+        "ndcg10": 0.874,
+        "p10": 0.7,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "işlemci bilgisi",
+        "relevant": 8,
+        "ap": 0.875,
+        "ndcg10": 0.874,
+        "p10": 0.7,
+        "found": true
+      },
+      {
+        "language": "en",
+        "query": "available memory",
+        "relevant": 4,
+        "ap": 1.0,
+        "ndcg10": 1.0,
+        "p10": 0.4,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "kullanılabilir bellek",
+        "relevant": 4,
+        "ap": 0.292,
+        "ndcg10": 0.312,
+        "p10": 0.2,
+        "found": true
+      },
+      {
+        "language": "en",
+        "query": "selinux security module",
+        "relevant": 8,
+        "ap": 0.75,
+        "ndcg10": 0.904,
+        "p10": 0.6,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "selinux güvenlik modülü",
+        "relevant": 8,
+        "ap": 0.75,
+        "ndcg10": 0.929,
+        "p10": 0.6,
+        "found": true
+      },
+      {
+        "language": "en",
+        "query": "reboot required",
+        "relevant": 3,
+        "ap": 1.0,
+        "ndcg10": 1.0,
+        "p10": 0.3,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "yeniden başlatma gerekiyor",
+        "relevant": 3,
+        "ap": 0.639,
+        "ndcg10": 0.733,
+        "p10": 0.3,
+        "found": true
+      },
+      {
+        "language": "en",
+        "query": "windows update session",
+        "relevant": 608,
+        "ap": 0.982,
+        "ndcg10": 0.641,
+        "p10": 0.8,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "windows güncelleme oturumu",
+        "relevant": 608,
+        "ap": 0.975,
+        "ndcg10": 0.531,
+        "p10": 0.7,
+        "found": true
+      },
+      {
+        "language": "en",
+        "query": "usb driver registered",
+        "relevant": 2,
+        "ap": 1.0,
+        "ndcg10": 1.0,
+        "p10": 0.2,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "usb sürücüsü",
+        "relevant": 2,
+        "ap": 1.0,
+        "ndcg10": 1.0,
+        "p10": 0.2,
+        "found": true
+      },
+      {
+        "language": "en",
+        "query": "device removed",
+        "relevant": 4,
+        "ap": 0.887,
+        "ndcg10": 0.981,
+        "p10": 0.4,
+        "found": true
+      },
+      {
+        "language": "tr",
+        "query": "aygıt kaldırıldı",
+        "relevant": 4,
+        "ap": 0.639,
+        "ndcg10": 0.84,
+        "p10": 0.2,
+        "found": true
+      }
+    ],
+    "p_values": {
+      "substring": 5e-05,
+      "all_words": 5e-05,
+      "tfidf": 5e-05,
+      "bm25_plain": 5e-05,
+      "bm25_stem": 5e-05
+    }
+  },
+  "parameters": [
+    {
+      "k1": 0.6,
+      "b": 0.0,
+      "map": 0.724
+    },
+    {
+      "k1": 0.6,
+      "b": 0.4,
+      "map": 0.755
+    },
+    {
+      "k1": 0.6,
+      "b": 0.75,
+      "map": 0.757
+    },
+    {
+      "k1": 0.6,
+      "b": 1.0,
+      "map": 0.77
+    },
+    {
+      "k1": 1.2,
+      "b": 0.0,
+      "map": 0.724
+    },
+    {
+      "k1": 1.2,
+      "b": 0.4,
+      "map": 0.754
+    },
+    {
+      "k1": 1.2,
+      "b": 0.75,
+      "map": 0.771
+    },
+    {
+      "k1": 1.2,
+      "b": 1.0,
+      "map": 0.766
+    },
+    {
+      "k1": 2.0,
+      "b": 0.0,
+      "map": 0.725
+    },
+    {
+      "k1": 2.0,
+      "b": 0.4,
+      "map": 0.755
+    },
+    {
+      "k1": 2.0,
+      "b": 0.75,
+      "map": 0.772
+    },
+    {
+      "k1": 2.0,
+      "b": 1.0,
+      "map": 0.762
+    }
+  ],
+  "similar": {
+    "queries": 1824,
+    "precision": 0.918,
+    "first_correct": 0.848,
+    "chance": 0.175
+  },
+  "patterns": {
+    "openssh": {
+      "statements": 27,
+      "patterns": 23,
+      "messages_per_second": 118000.0,
+      "grouping_accuracy": 0.718,
+      "pairwise_f1": 0.998,
+      "identical_text": {
+        "grouping_accuracy": 0.095,
+        "pairwise_f1": 0.529
+      },
+      "by_threshold": {
+        "0.3": {
+          "grouping_accuracy": 0.718,
+          "pairwise_f1": 0.998
+        },
+        "0.4": {
+          "grouping_accuracy": 0.718,
+          "pairwise_f1": 0.998
+        },
+        "0.5": {
+          "grouping_accuracy": 0.718,
+          "pairwise_f1": 0.998
+        },
+        "0.6": {
+          "grouping_accuracy": 0.925,
+          "pairwise_f1": 0.999
+        },
+        "0.7": {
+          "grouping_accuracy": 0.925,
+          "pairwise_f1": 0.999
+        },
+        "0.8": {
+          "grouping_accuracy": 0.869,
+          "pairwise_f1": 0.999
+        }
+      }
+    },
+    "linux": {
+      "statements": 118,
+      "patterns": 111,
+      "messages_per_second": 123000.0,
+      "grouping_accuracy": 0.742,
+      "pairwise_f1": 0.993,
+      "identical_text": {
+        "grouping_accuracy": 0.174,
+        "pairwise_f1": 0.095
+      },
+      "by_threshold": {
+        "0.3": {
+          "grouping_accuracy": 0.741,
+          "pairwise_f1": 0.993
+        },
+        "0.4": {
+          "grouping_accuracy": 0.742,
+          "pairwise_f1": 0.993
+        },
+        "0.5": {
+          "grouping_accuracy": 0.742,
+          "pairwise_f1": 0.993
+        },
+        "0.6": {
+          "grouping_accuracy": 0.746,
+          "pairwise_f1": 0.993
+        },
+        "0.7": {
+          "grouping_accuracy": 0.751,
+          "pairwise_f1": 0.993
+        },
+        "0.8": {
+          "grouping_accuracy": 0.297,
+          "pairwise_f1": 0.775
+        }
+      }
+    },
+    "windows": {
+      "statements": 50,
+      "patterns": 45,
+      "messages_per_second": 111000.0,
+      "grouping_accuracy": 0.571,
+      "pairwise_f1": 0.995,
+      "identical_text": {
+        "grouping_accuracy": 0.399,
+        "pairwise_f1": 0.345
+      },
+      "by_threshold": {
+        "0.3": {
+          "grouping_accuracy": 0.571,
+          "pairwise_f1": 0.995
+        },
+        "0.4": {
+          "grouping_accuracy": 0.571,
+          "pairwise_f1": 0.995
+        },
+        "0.5": {
+          "grouping_accuracy": 0.571,
+          "pairwise_f1": 0.995
+        },
+        "0.6": {
+          "grouping_accuracy": 0.692,
+          "pairwise_f1": 0.999
+        },
+        "0.7": {
+          "grouping_accuracy": 0.696,
+          "pairwise_f1": 0.999
+        },
+        "0.8": {
+          "grouping_accuracy": 0.696,
+          "pairwise_f1": 0.999
+        }
+      }
+    }
+  },
+  "speed": {
+    "documents": 20000,
+    "build_seconds": 0.54,
+    "query_ms_median": 2.3,
+    "query_ms_max": 11.6
+  }
+}

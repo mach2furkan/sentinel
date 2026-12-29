@@ -14,6 +14,7 @@ import { ChangesPage } from "./pages/Changes";
 import { CompliancePage } from "./pages/Compliance";
 import { EventContextPage } from "./pages/EventContext";
 import { EventsPage } from "./pages/Events";
+import { EventSearchPage } from "./pages/EventSearch";
 import { ExecutivePage } from "./pages/Executive";
 import { HandoverPage } from "./pages/Handover";
 import { HelpPage } from "./pages/Help";
@@ -57,6 +58,7 @@ export function App() {
         <Route path="hosts/:hostId/report" element={<HostReportPage />} />
         <Route path="alerts" element={<AlertsPage />} />
         <Route path="events" element={<EventsPage />} />
+        <Route path="events/search" element={<EventSearchPage />} />
         <Route path="events/context" element={<EventContextPage />} />
         <Route path="hunt" element={<HuntPage />} />
         <Route path="insights" element={<InsightsPage />} />

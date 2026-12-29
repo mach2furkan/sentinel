@@ -25,6 +25,7 @@ import {
   Presentation,
   Radio,
   ScrollText,
+  TextSearch,
   Search,
   ShieldCheck,
   Settings,
@@ -152,8 +153,11 @@ export function Layout() {
             <Bell size={17} /> Uyarılar
             {openAlerts > 0 && <span className="nav-count">{openAlerts}</span>}
           </NavLink>
-          <NavLink to="/events" className={link}>
+          <NavLink to="/events" end className={link}>
             <ScrollText size={17} /> Olay Kayıtları
+          </NavLink>
+          <NavLink to="/events/search" className={link}>
+            <TextSearch size={17} /> Akıllı Arama
           </NavLink>
           <div className="nav-label">İnceleme</div>
           <NavLink to="/cases" className={link}>

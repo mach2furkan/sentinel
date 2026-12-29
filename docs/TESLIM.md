@@ -56,13 +56,14 @@ görünür. Bu yüzden:
 
 1. **Genel Bakış:** ajanın gönderdiği canlı ölçümler.
 2. **Varlıklar:** kritikliğin öncelik sırasını nasıl değiştirdiği, gruplar ve sessiz bilgisayarlar.
-3. **Uyarılar:** Gruplu görünümde aynı nedenden gelen uyarılar; bir uyarının kanıtı, ATT&CK tekniği, müdahale kılavuzu ve önceki benzer uyarılar.
-4. **Vakalar:** görevler, dosyanın özetini tarayıcıda hesaplayan delil kaydı, birleştirme, olay sonrası değerlendirme, Markdown belgesi.
-5. **Yazılım Envanteri > Yazılım İlkesi:** kurulu bir programı yasaklayan kural eklenince uyarı hemen açılır, kural
+3. **Akıllı Arama:** "hatalı parola denemesi" sorgusunun İngilizce kayıtları bulması, benzer kayıtlar, Kalıplar sekmesinde nadir türler.
+4. **Uyarılar:** Gruplu görünümde aynı nedenden gelen uyarılar; bir uyarının kanıtı, ATT&CK tekniği, müdahale kılavuzu ve önceki benzer uyarılar.
+5. **Vakalar:** görevler, dosyanın özetini tarayıcıda hesaplayan delil kaydı, birleştirme, olay sonrası değerlendirme, Markdown belgesi.
+6. **Yazılım Envanteri > Yazılım İlkesi:** kurulu bir programı yasaklayan kural eklenince uyarı hemen açılır, kural
    silinince kapanır.
-6. **ATT&CK Matrisi:** kural kapsamı ve Navigator katmanı.
-7. **Ayarlar > İşlem Kaydı:** mühür indirme, mühürle karşılaştırma.
-8. **Ayarlar > Saklama ve Yedek:** hemen yedek alma ve yedeği denetleme.
-9. **Kurulum Denetimi:** sistemin kendi kurulumunu nasıl puanladığı.
-10. **Rapor, Bölüm 6:** deneylerin tasarımı nasıl değiştirdiği ve ölçülen sonuçlar.
-11. **Rapor, Bölüm 7:** sistemin bilinen sınırları.
+7. **ATT&CK Matrisi:** kural kapsamı ve Navigator katmanı.
+8. **Ayarlar > İşlem Kaydı:** mühür indirme, mühürle karşılaştırma.
+9. **Ayarlar > Saklama ve Yedek:** hemen yedek alma ve yedeği denetleme.
+10. **Kurulum Denetimi:** sistemin kendi kurulumunu nasıl puanladığı.
+11. **Rapor, Bölüm 6:** deneylerin tasarımı nasıl değiştirdiği ve ölçülen sonuçlar.
+12. **Rapor, Bölüm 7:** sistemin bilinen sınırları.

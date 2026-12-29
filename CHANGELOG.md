@@ -1,5 +1,17 @@
 # Sürüm Notları
 
+## 1.5.0 (29 Aralık 2026)
+
+**Bilgi erişimi ve metin analitiği**
+
+- **Akıllı Arama** sayfası: olay kayıtları BM25 ile sorguya uygunluğuna göre sıralanır; eşleşen sözcükler gösterilir.
+- Türkçe ve İngilizce eş anlamlılar: "hatalı parola denemesi" sorgusu "Failed password" kayıtlarını da bulur.
+- Bir kaydın ayrıntısında ona en çok benzeyen kayıtlar (TF-IDF ve kosinüs benzerliği).
+- **Kalıplar** sekmesi: kayıtlar türlerine göre gruplanır; nadir ve son 24 saatte ilk kez görülen türler öne çıkar.
+- `experiments/evaluate_retrieval.py`: etiketli gerçek günlüklerle (LogHub) değerlendirme. Rapora Bölüm 4.13 ve 6.8 eklendi.
+
+**Yükseltme:** Veritabanı değişikliği yoktur. Önceki Olay Kayıtları sayfası ve süzgeçleri aynen çalışır.
+
 ## 1.4.2 (29 Aralık 2026)
 
 **Kurulum**

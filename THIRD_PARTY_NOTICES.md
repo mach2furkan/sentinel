@@ -23,6 +23,12 @@ Kural kataloğundaki teknik ve taktik adları MITRE ATT&CK® bilgi tabanındand�
 ATT&CK, The MITRE Corporation'ın tescilli markasıdır; kullanım koşulları:
 <https://attack.mitre.org/resources/legal-and-branding/terms-of-use/>. Proje MITRE tarafından desteklenmez.
 
+Arama deneyinin verisi (`experiments/data/loghub`) LogHub derlemesinin OpenSSH, Linux ve Windows örneklerinden alınmıştır; yalnızca
+ileti ve etiket sütunları tutulmuştur. Lisans metni aynı dizindedir, kaynağı <https://github.com/logpai/loghub>:
+
+> Jieming Zhu, Shilin He, Pinjia He, Jinyang Liu, Michael R. Lyu. Loghub: A Large Collection of System Log Datasets for AI-driven
+> Log Analytics. ISSRE, 2023.
+
 ## Kurulumda indirilenler
 
 Bu bileşenler depoda bulunmaz; `pip install`, `npm ci` veya Docker onları kendi kaynaklarından indirir. Her paket kendi

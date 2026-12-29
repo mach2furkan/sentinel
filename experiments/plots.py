@@ -229,3 +229,34 @@ def real_figure(results: dict) -> Path:
     figure.legend(unique.values(), unique.keys(), loc="upper right", ncol=3, fontsize=9, bbox_to_anchor=(0.99, 1.0))
     figure.tight_layout(rect=(0, 0, 1, 0.97))
     return _save(figure, "gercek-veri-dogrulama.png")
+
+
+def retrieval_figures(results: dict, names: dict[str, str], similarity: float) -> list[Path]:
+    """Search methods by query language, and the accuracy of the message patterns by threshold."""
+    methods = results["search"]["methods"]
+    figure, axis = plt.subplots(figsize=(8, 4.2))
+    height = 0.38
+    for side, (scope, label, colour) in enumerate((("en", "İngilizce sorgu", BLUE), ("tr", "Türkçe sorgu", ORANGE))):
+        values = [methods[name][scope]["map"] for name in names]
+        bars = axis.barh([i + (side - 0.5) * height for i in range(len(values))], values, height * 0.92, label=label, color=colour)
+        axis.bar_label(bars, [f"{value:.2f}".replace(".", ",") for value in values], padding=3, color=TEXT, fontsize=9)
+    axis.set_yticks(range(len(names)), list(names.values()))
+    axis.invert_yaxis()
+    axis.set_xlim(0, 1)
+    axis.set_xlabel("Ortalama kesinlik (MAP)")
+    axis.legend(loc="upper right")
+    paths = [_save(figure, "arama-yontemleri.png")]
+
+    figure, axis = plt.subplots(figsize=(8, 3.8))
+    for source, label, colour, marker in (("openssh", "OpenSSH", BLUE, "o"), ("linux", "Linux", ORANGE, "s"),
+                                          ("windows", "Windows", "#2f855a", "^")):
+        scores = results["patterns"][source]["by_threshold"]
+        axis.plot([float(value) for value in scores], [row["grouping_accuracy"] for row in scores.values()],
+                  color=colour, marker=marker, label=label)
+    axis.axvline(similarity, color=MUTED, linewidth=1, linestyle=(0, (4, 3)))
+    axis.annotate("kullanılan", (similarity, 0.03), xytext=(5, 0), textcoords="offset points", color=MUTED, fontsize=8.5)
+    axis.set_xlabel("Benzerlik eşiği")
+    axis.set_ylabel("Gruplama doğruluğu")
+    axis.set_ylim(0, 1.05)
+    axis.legend(loc="lower left")
+    return [*paths, _save(figure, "gunluk-kaliplari.png")]
