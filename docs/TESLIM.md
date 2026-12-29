@@ -11,7 +11,7 @@
 | Kurulum | [`README.md`](../README.md) |
 | Kullanım kılavuzu | [`docs/KULLANIM_KILAVUZU.md`](KULLANIM_KILAVUZU.md) |
 | Sunum | [`docs/SUNUM.pptx`](SUNUM.pptx); ad, numara ve ders ilk slayda elle yazılır |
-| Tanıtım filmi | README'nin başındaki bağlantı (sürüm 1.4) |
+| Tanıtım filmi | README'nin başındaki bağlantı (sürüm 1.5) |
 | Geliştirme süreci | [`docs/GELISTIRME_SURECI.md`](GELISTIRME_SURECI.md) |
 | Sürüm notları | [`CHANGELOG.md`](../CHANGELOG.md) |
 | Lisans | [`LICENSE`](../LICENSE), [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) |

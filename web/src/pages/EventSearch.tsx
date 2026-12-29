@@ -138,7 +138,7 @@ export function EventSearchPage() {
               !answer.error && <Empty title="Uygun kayıt bulunamadı">Başka sözcükler veya daha geniş bir zaman aralığı deneyin.</Empty>
             ) : (
               <>
-                <p className="muted" style={{ margin: "0 0 10px", padding: "0 16px" }}>
+                <p className="muted" style={{ margin: "12px 0", padding: "0 16px" }}>
                   {scopeText(answer.data)} arandı · {answer.data.took_ms.toLocaleString("tr-TR")} ms
                 </p>
                 <HitTable items={answer.data.items} best={best} onOpen={setSelected} />
@@ -154,7 +154,7 @@ export function EventSearchPage() {
               !patterns.error && <Empty title="Kayıt yok">Seçilen aralıkta olay kaydı bulunmuyor.</Empty>
             ) : (
               <>
-                <p className="muted" style={{ margin: "0 0 10px", padding: "0 16px" }}>
+                <p className="muted" style={{ margin: "12px 0", padding: "0 16px" }}>
                   {scopeText(patterns.data)} {patterns.data.patterns.toLocaleString("tr-TR")} kalıba ayrıldı
                 </p>
                 <div className="table-wrap">

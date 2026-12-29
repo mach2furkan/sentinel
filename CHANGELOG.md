@@ -9,6 +9,7 @@
 - Bir kaydın ayrıntısında ona en çok benzeyen kayıtlar (TF-IDF ve kosinüs benzerliği).
 - **Kalıplar** sekmesi: kayıtlar türlerine göre gruplanır; nadir ve son 24 saatte ilk kez görülen türler öne çıkar.
 - `experiments/evaluate_retrieval.py`: etiketli gerçek günlüklerle (LogHub) değerlendirme. Rapora Bölüm 4.13 ve 6.8 eklendi.
+- Tanıtım filmi 1.5 sürümüyle yeniden çekildi.
 
 **Yükseltme:** Veritabanı değişikliği yoktur. Önceki Olay Kayıtları sayfası ve süzgeçleri aynen çalışır.
 

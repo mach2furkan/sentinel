@@ -364,7 +364,7 @@ Panelde **Akıllı Arama** sayfası. Kuramı [Bölüm 4.13](docs/RAPOR.md#413-bi
 
 <p align="center">
   <img src="docs/screenshots/akilli-arama.png" width="100%" alt="Akıllı Arama sayfası">
-  <br><sub><b>Akıllı Arama</b> · "hatalı parola denemesi" sorgusu "başarısız oturum açma" kayıtlarını bulur (kurgusal gösterim verisi)</sub>
+  <br><sub><b>Akıllı Arama</b> · "suspicious port connection" sorgusu "Şüpheli porta bağlantı" kaydını en üste taşır (kurgusal gösterim verisi)</sub>
 </p>
 
 **İstenenler ve karşılıkları**
@@ -397,9 +397,9 @@ gereksinimlerle yeniden tasarlanmıştır:
 <a id="film"></a>
 
 <p align="center">
-  <a href="https://github.com/mach2furkan/sentinel/releases/download/v1.4.1/Sentinel-Tanitim-1.4-4K.mp4"><img src="docs/readme/tanitim.webp" width="100%" alt="Sentinel tanıtım filmi"></a>
-  <br><a href="https://github.com/mach2furkan/sentinel/releases/download/v1.4.1/Sentinel-Tanitim-1.4-4K.mp4"><b>▶ Tanıtım filmini sesli ve 4K izle</b></a> · 3 dk 22 sn, 491 MB
-  <br><sub>Film 1.4 sürümünü gösterir. Filmdeki bilgisayarlar, kişiler ve adresler kurgudur (gösterim verisi).</sub>
+  <a href="https://github.com/mach2furkan/sentinel/releases/download/v1.5.0/Sentinel-Tanitim-1.5-4K.mp4"><img src="docs/readme/tanitim.webp" width="100%" alt="Sentinel tanıtım filmi"></a>
+  <br><a href="https://github.com/mach2furkan/sentinel/releases/download/v1.5.0/Sentinel-Tanitim-1.5-4K.mp4"><b>▶ Tanıtım filmini sesli ve 4K izle</b></a> · 3 dk 38 sn, 520 MB
+  <br><sub>Film 1.5 sürümünü, Akıllı Arama ve ölçüm sonuçlarıyla birlikte gösterir. Filmdeki bilgisayarlar, kişiler ve adresler kurgudur (gösterim verisi).</sub>
 </p>
 
 ## 🧾 Bir bakışta
@@ -498,7 +498,7 @@ gantt
 | 18-19 Aralık | 28 yeni kural, ATT&CK matrisi, güvenlik duruş puanı, tehdit avı, canlı görünümler, kapasite tahmini | 5 |
 | 27 Aralık | Uyarı atama, vaka yönetimi, bakım modu, oturum kuralları, iz sürme | 1 |
 | 28 Aralık | Sürüm 1.1, 1.2 ve 1.3 | 4 |
-| 29 Aralık | Sürüm 1.4 ve tanıtım filmi; ardından 1.4.1 güvenlik denetimi ve bu depo; bu depoda 1.4.2 ve 1.5 | 2 |
+| 29 Aralık | Sürüm 1.4 ve tanıtım filmi; ardından 1.4.1 güvenlik denetimi ve bu depo; bu depoda 1.4.2, 1.5 ve yenilenen film | 2 |
 
 Commit'lerin tamamı, saatleri ve satır sayılarıyla [Geliştirme Süreci](docs/GELISTIRME_SURECI.md) belgesindedir.
 
@@ -508,7 +508,7 @@ Commit'lerin tamamı, saatleri ve satır sayılarıyla [Geliştirme Süreci](doc
 
 <a id="yenilikler"></a>
 
-## 🆕 1.4 sürümündeki yenilikler
+## 🆕 1.4 ve 1.5 sürümlerindeki yenilikler
 
 **1.5.0 (akıllı arama):** olay kayıtları BM25 ile ilgiye göre sıralanır, Türkçe sorgu İngilizce kayıtları bulur, benzer kayıtlar ve
 nadir görülen kayıt kalıpları listelenir.
@@ -559,7 +559,7 @@ Panelin kullanımı ekran görüntüleriyle [kullanım kılavuzunda](docs/KULLAN
 - [🎓 Değerlendirme Rehberi](#degerlendirme)
 - [🛡️ Bu Depo Neden Yeni Açıldı](#depo)
 - [📅 Nasıl Hazırlandı](#surec)
-- [🆕 1.4 Sürümündeki Yenilikler](#yenilikler)
+- [🆕 1.4 ve 1.5 Sürümlerindeki Yenilikler](#yenilikler)
 - [🐳 Tüm Bileşenlerle Çalıştırma (Docker Compose)](#docker)
 - [🧪 Testler](#testler)
 - [🔬 Deneyler](#deneyler)
